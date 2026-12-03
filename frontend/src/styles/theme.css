@@ -1,0 +1,461 @@
+/* =========================================================
+   Jaunt Nepal — site-wide theme (loaded after all other CSS)
+   Colours come from the logo: navy #013B84 + sun gold #F5B432
+   Font: Poppins everywhere
+   ========================================================= */
+:root {
+    --brand: #013b84;
+    --brand-dark: #012a5e;
+    --brand-deep: #021d42;
+    --brand-soft: #e8effa;
+    --green: #013b84;
+    --accent: #f5b432;
+    --accent-dark: #d99412;
+    --accent-soft: #fff4dc;
+    --ink: #0f2340;
+    --muted: #5d6b80;
+    --line: #e4eaf3;
+    --surface: #ffffff;
+    --page: #ffffff;
+    --radius: 18px;
+    --shadow-sm: 0 4px 14px rgb(1 59 132 / 6%);
+    --shadow: 0 14px 40px rgb(1 59 132 / 10%);
+    --shadow-lg: 0 24px 60px rgb(1 59 132 / 16%);
+    --ease: cubic-bezier(.2, .7, .2, 1);
+    --bs-primary: #013b84;
+    --bs-primary-rgb: 1, 59, 132;
+    --bs-body-font-family: "Poppins", system-ui, sans-serif;
+    --bs-link-color: #013b84;
+    --bs-link-color-rgb: 1, 59, 132;
+}
+
+/* ---------- Base: white page with soft mountain line art ---------- */
+html { scroll-padding-top: 96px; }
+
+body {
+    position: relative;
+    color: var(--ink);
+    background: #fff;
+    font-family: "Poppins", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: -1;
+    height: 60vh;
+    background: url("/images/mountain-bg.svg") center bottom / cover no-repeat;
+    content: "";
+    pointer-events: none;
+}
+
+h1, h2, h3, h4, h5, h6, .btn, input, select, textarea, button {
+    font-family: "Poppins", system-ui, sans-serif;
+}
+
+::selection { color: #fff; background: var(--brand); }
+
+.page-section { background: transparent; }
+.page-section.alt,
+.best-packages-section,
+.destinations-section,
+.why-choose-section,
+.popular-regions,
+.about-section,
+.associated-section {
+    background: transparent;
+}
+
+/* Section that wants a stronger mountain backdrop */
+.mountain-bg {
+    position: relative;
+    isolation: isolate;
+}
+.mountain-bg::after {
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: -1;
+    height: 70%;
+    background: url("/images/mountain-bg.svg") center bottom / cover no-repeat;
+    content: "";
+    opacity: .9;
+    pointer-events: none;
+}
+
+/* ---------- Topbar ---------- */
+.topbar {
+    padding: 7px 0;
+    color: #dbe6f5;
+    background: var(--brand-deep);
+    font-size: .76rem;
+    letter-spacing: .01em;
+}
+.topbar a:hover { color: var(--accent); }
+.topbar-social a {
+    display: inline-grid;
+    width: 26px;
+    height: 26px;
+    place-items: center;
+    border-radius: 50%;
+    color: #fff;
+    background: rgb(255 255 255 / 8%);
+    transition: background .2s, color .2s, transform .2s;
+}
+.topbar-social a:hover { color: var(--brand-deep); background: var(--accent); transform: translateY(-2px); }
+
+/* ---------- Navbar: glass effect once you scroll ---------- */
+.main-navbar {
+    min-height: 82px;
+    background: rgb(255 255 255 / 92%);
+    box-shadow: none;
+    border-bottom: 1px solid transparent;
+    backdrop-filter: saturate(160%) blur(14px);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+    transition: min-height .3s var(--ease), box-shadow .3s, border-color .3s, background .3s;
+}
+body.is-scrolled .main-navbar {
+    min-height: 66px;
+    background: rgb(255 255 255 / 82%);
+    border-bottom-color: var(--line);
+    box-shadow: 0 10px 30px rgb(1 59 132 / 8%);
+}
+.brand-logo { transition: width .3s var(--ease), height .3s var(--ease); }
+body.is-scrolled .brand-logo { width: 62px; height: 62px; }
+
+.main-navbar .nav-link {
+    position: relative;
+    color: #1b2b44;
+    font-size: .84rem;
+    font-weight: 500;
+}
+@media (min-width: 1200px) {
+    .main-navbar .navbar-nav > .nav-item > .nav-link::before {
+        position: absolute;
+        right: .55rem;
+        bottom: 2px;
+        left: .55rem;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--accent);
+        content: "";
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform .25s var(--ease);
+    }
+    .main-navbar .navbar-nav > .nav-item > .nav-link:hover::before,
+    .main-navbar .navbar-nav > .nav-item > .nav-link.active::before { transform: scaleX(1); }
+}
+.main-navbar .nav-link:hover,
+.main-navbar .nav-link.active { color: var(--brand); }
+.main-navbar .dropdown-menu {
+    border-color: var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    animation: dropIn .22s var(--ease);
+}
+@keyframes dropIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.main-navbar .mega-menu { border-radius: 18px; }
+.main-navbar .mega-image { border-radius: 12px !important; }
+
+/* ---------- Buttons ---------- */
+.btn { border-radius: 999px; font-weight: 600; letter-spacing: .01em; }
+.btn-brand,
+.btn-primary {
+    position: relative;
+    overflow: hidden;
+    border: 0;
+    color: #fff;
+    background: linear-gradient(135deg, var(--brand) 0%, #0a52b0 100%);
+    box-shadow: 0 8px 20px rgb(1 59 132 / 22%);
+    transition: transform .2s var(--ease), box-shadow .2s, filter .2s;
+}
+.btn-brand:hover,
+.btn-brand:focus,
+.btn-primary:hover {
+    color: #fff;
+    background: linear-gradient(135deg, var(--brand-dark) 0%, var(--brand) 100%);
+    box-shadow: 0 12px 26px rgb(1 59 132 / 30%);
+    transform: translateY(-2px);
+}
+.btn-gold {
+    border: 0;
+    color: var(--brand-deep);
+    background: linear-gradient(135deg, #ffc74d 0%, var(--accent) 60%, #eaa21c 100%);
+    box-shadow: 0 8px 20px rgb(245 180 50 / 35%);
+    transition: transform .2s var(--ease), box-shadow .2s;
+}
+.btn-gold:hover, .btn-gold:focus {
+    color: var(--brand-deep);
+    background: linear-gradient(135deg, #ffd06a 0%, #f7bd45 60%, var(--accent) 100%);
+    box-shadow: 0 12px 26px rgb(245 180 50 / 45%);
+    transform: translateY(-2px);
+}
+.btn-outline-primary { border-width: 1.5px; }
+.btn-ghost {
+    border: 1.5px solid var(--line);
+    color: var(--brand);
+    background: #fff;
+}
+.btn-ghost:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+
+/* Shine sweep on primary CTAs */
+.btn-brand::after,
+.btn-gold::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 35%) 50%, transparent 70%);
+    content: "";
+    transform: translateX(-120%);
+    transition: transform .7s var(--ease);
+    pointer-events: none;
+}
+.btn-gold { position: relative; overflow: hidden; }
+.btn-brand:hover::after,
+.btn-gold:hover::after { transform: translateX(120%); }
+
+/* ---------- Section headings ---------- */
+.section-eyebrow,
+.packages-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--accent-dark);
+    font-size: .76rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+.section-eyebrow::before {
+    width: 26px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+    content: "";
+}
+.section-heading h2,
+.packages-heading h2,
+.why-choose-heading h2,
+.about-copy h2,
+.popular-regions-heading h2 {
+    color: var(--ink);
+    font-family: "Poppins", sans-serif;
+    font-weight: 700;
+    letter-spacing: -.02em;
+}
+.section-more-link { color: var(--brand); font-weight: 600; }
+.section-more-link i { transition: transform .2s; }
+.section-more-link:hover i { transform: translateX(4px); }
+
+/* ---------- Cards ---------- */
+.card-panel,
+.package-card,
+.region-card,
+.fact,
+.faq-item {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: rgb(255 255 255 / 92%);
+    box-shadow: var(--shadow-sm);
+}
+.package-card,
+.region-card,
+.activity-tile {
+    overflow: hidden;
+    transition: transform .35s var(--ease), box-shadow .35s var(--ease), border-color .35s;
+}
+.package-card:hover,
+.region-card:hover,
+.activity-tile:hover {
+    border-color: #cfdcef;
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-6px);
+}
+.package-image,
+.region-card-image img,
+.destination-card img { transition: transform .8s var(--ease); }
+.package-card:hover .package-image,
+.region-card:hover .region-card-image img,
+.destination-card:hover img { transform: scale(1.07); }
+.package-price {
+    border-radius: 999px;
+    color: var(--brand-deep);
+    background: var(--accent);
+    font-weight: 700;
+}
+.package-link {
+    display: inline-grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--brand);
+    transition: background .2s, transform .2s;
+}
+.package-link:hover { color: var(--brand-deep); background: var(--accent); transform: rotate(-45deg); }
+.package-content h3 { color: var(--ink); font-weight: 600; }
+.package-region { color: var(--brand); }
+
+.destination-card { border-radius: var(--radius); overflow: hidden; }
+
+/* ---------- Page hero (inner pages) ---------- */
+.about-page-hero {
+    padding: 90px 0 96px;
+    background-position: center 45%;
+    background-size: cover;
+}
+.about-page-hero::after {
+    position: absolute;
+    inset: auto 0 -1px 0;
+    height: 70px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 70' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 70V40l120-22 140 30 160-38 150 34 170-40 160 36 150-28 170 30 220-30v58z'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
+    content: "";
+}
+.about-page-hero h1 { letter-spacing: -.02em; }
+
+/* ---------- Stats / CTA banner ---------- */
+.stats-section {
+    position: relative;
+    background: linear-gradient(135deg, var(--brand-deep), var(--brand));
+}
+.stats-section::before {
+    position: absolute;
+    inset: 0;
+    background: url("/images/topo.svg") center / cover;
+    content: "";
+    opacity: .6;
+    pointer-events: none;
+}
+.stats-section .container { position: relative; }
+.cta-banner { position: relative; border-radius: 0; }
+
+/* ---------- Forms ---------- */
+.form-control, .form-select {
+    border-color: #d9e2ef;
+    border-radius: 12px;
+    background-color: #fbfcfe;
+    transition: border-color .2s, box-shadow .2s, background-color .2s;
+}
+.form-control:focus, .form-select:focus {
+    border-color: var(--brand);
+    background-color: #fff;
+    box-shadow: 0 0 0 4px rgb(1 59 132 / 10%);
+}
+
+/* ---------- FAQ ---------- */
+.faq-item.open { border-color: var(--accent); box-shadow: var(--shadow); }
+.faq-item button i { color: var(--accent-dark); }
+
+/* ---------- Footer ---------- */
+.site-footer { background-color: var(--brand-deep); }
+.footer-links > a { color: #c7d4e6; transition: color .2s, padding .2s; }
+.footer-links > a:not(.footer-cta):hover { padding-left: 4px; }
+.footer-links > a.footer-cta { color: var(--brand-deep); background: var(--accent); }
+
+/* ---------- Scroll reveal ---------- */
+.reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+        opacity .7s var(--ease) var(--reveal-delay, 0ms),
+        transform .7s var(--ease) var(--reveal-delay, 0ms),
+        box-shadow .35s var(--ease), border-color .35s;
+}
+.reveal.is-visible { opacity: 1; transform: none; }
+.reveal.is-visible.package-card:hover,
+.reveal.is-visible.region-card:hover { transform: translateY(-6px); transition-delay: 0ms; }
+
+/* ---------- Scroll progress + floating actions ---------- */
+.scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 2000;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), #ffd772, var(--brand));
+    transform-origin: left;
+    pointer-events: none;
+}
+
+.float-actions {
+    position: fixed;
+    right: 20px;
+    bottom: 22px;
+    z-index: 1040;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+}
+.float-wa {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 18px 11px 14px;
+    border-radius: 999px;
+    color: #fff;
+    background: #22b35e;
+    box-shadow: 0 12px 28px rgb(34 179 94 / 38%);
+    font-size: .88rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform .2s var(--ease), box-shadow .2s;
+}
+.float-wa i { font-size: 1.35rem; }
+.float-wa::before {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 0 rgb(34 179 94 / 55%);
+    content: "";
+    animation: waPulse 2.4s infinite;
+}
+.float-wa { position: relative; }
+.float-wa:hover { color: #fff; transform: translateY(-3px); box-shadow: 0 16px 32px rgb(34 179 94 / 45%); }
+@keyframes waPulse { 0% { box-shadow: 0 0 0 0 rgb(34 179 94 / 50%); } 70%, 100% { box-shadow: 0 0 0 16px rgb(34 179 94 / 0%); } }
+
+.float-top {
+    position: relative;
+    display: grid;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    color: var(--brand);
+    background: #fff;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    transform: translateY(16px) scale(.8);
+    pointer-events: none;
+    transition: opacity .3s, transform .3s var(--ease);
+}
+.float-top.show { opacity: 1; transform: none; pointer-events: auto; }
+.float-top svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.float-top circle { fill: none; stroke-width: 3; }
+.float-top .ring-bg { stroke: var(--line); }
+.float-top .ring { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .1s linear; }
+.float-top:hover { color: var(--brand-deep); background: var(--accent-soft); }
+
+@media (max-width: 575.98px) {
+    .float-wa span { display: none; }
+    .float-wa { padding: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+}
+
+/* Poppins for section headings (hero slider is left exactly as the original design) */
+.associated-section h2,
+.popular-regions-heading h2,
+.region-card-body h3 {
+    font-family: "Poppins", system-ui, sans-serif;
+    font-weight: 700;
+}
+
+/* Used by the trek detail and blog pages (not the home hero) */
+@keyframes heroUp { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }

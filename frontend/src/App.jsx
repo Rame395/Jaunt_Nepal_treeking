@@ -1,0 +1,57 @@
+import { Routes, Route } from 'react-router-dom';
+import Topbar from './components/Topbar.jsx';
+import Navbar from './components/Navbar.jsx';
+import Footer from './components/Footer.jsx';
+import ScrollManager from './components/ScrollManager.jsx';
+import ScrollEffects from './components/ScrollEffects.jsx';
+import Home from './pages/Home.jsx';
+import AboutPage from './pages/AboutPage.jsx';
+import InfoPage from './pages/InfoPage.jsx';
+import Destinations from './pages/Destinations.jsx';
+import Trekking from './pages/Trekking.jsx';
+import TrekDetail from './pages/TrekDetail.jsx';
+import Tours from './pages/Tours.jsx';
+import Activities from './pages/Activities.jsx';
+import Guides from './pages/Guides.jsx';
+import Blog from './pages/Blog.jsx';
+import Contact from './pages/Contact.jsx';
+import Login from './pages/Login.jsx';
+import CustomizeTrip from './pages/CustomizeTrip.jsx';
+import NotFound from './pages/NotFound.jsx';
+import Profile from './pages/Profile.jsx';
+import BlogPost from './pages/BlogPost.jsx';
+import RequireAuth from './components/RequireAuth.jsx';
+import { usePageSeo } from './context/SiteSettingsContext.jsx';
+
+export default function App() {
+  usePageSeo();
+  return (
+    <>
+      <ScrollManager />
+      <Topbar />
+      <Navbar />
+      <main>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/about/:slug" element={<InfoPage />} />
+          <Route path="/destinations" element={<Destinations />} />
+          <Route path="/trekking" element={<Trekking />} />
+          <Route path="/trekking/:slug" element={<TrekDetail />} />
+          <Route path="/tours" element={<Tours />} />
+          <Route path="/activities" element={<Activities />} />
+          <Route path="/guides" element={<Guides />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:slug" element={<BlogPost />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/customize-trip" element={<CustomizeTrip />} />
+          <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </main>
+      <Footer />
+      <ScrollEffects />
+    </>
+  );
+}

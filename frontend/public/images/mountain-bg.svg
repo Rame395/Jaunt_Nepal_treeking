@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 520" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#013B84" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#013B84" stop-opacity=".02"/>
+    </linearGradient>
+    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#013B84" stop-opacity=".10"/>
+      <stop offset="1" stop-color="#013B84" stop-opacity=".03"/>
+    </linearGradient>
+  </defs>
+  <circle cx="1180" cy="170" r="70" fill="none" stroke="#F5B432" stroke-opacity=".22" stroke-width="6"/>
+  <path fill="url(#far)" d="M0 330 L120 250 L190 290 L320 160 L410 240 L520 120 L600 200 L700 150 L820 260 L930 140 L1040 230 L1150 110 L1260 220 L1380 160 L1480 240 L1600 190 V520 H0Z"/>
+  <path fill="none" stroke="#013B84" stroke-opacity=".14" stroke-width="1.4" d="M520 120 L548 160 L534 158 L560 190 M1150 110 L1176 148 L1160 146 L1190 182 M320 160 L344 194 L330 192 L352 220 M930 140 L952 172 L940 170 L962 198"/>
+  <path fill="url(#near)" d="M0 420 L140 330 L230 380 L360 290 L470 370 L590 300 L700 380 L840 280 L960 370 L1080 310 L1210 390 L1330 320 L1460 380 L1600 330 V520 H0Z"/>
+  <g fill="#013B84" fill-opacity=".09">
+    <path d="M1380 430 l18 -60 l18 60z M1404 440 l14 -46 l14 46z M1350 445 l12 -40 l12 40z"/>
+    <path d="M90 450 l16 -52 l16 52z M116 458 l12 -40 l12 40z"/>
+  </g>
+</svg>

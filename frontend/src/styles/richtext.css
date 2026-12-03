@@ -1,0 +1,30 @@
+/* Content written with the admin panel's rich text editor */
+.rich-text { color: var(--ink); line-height: 1.8; overflow-wrap: break-word; }
+.rich-text > :first-child { margin-top: 0; }
+.rich-text > :last-child { margin-bottom: 0; }
+.rich-text p { margin: 0 0 1rem; }
+.rich-text h2 { margin: 1.8rem 0 .7rem; font-family: "Poppins", sans-serif; font-size: 1.5rem; font-weight: 700; }
+.rich-text h3 { margin: 1.4rem 0 .5rem; font-family: "Poppins", sans-serif; font-size: 1.2rem; font-weight: 700; }
+.rich-text a { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+.rich-text ul, .rich-text ol { margin: 0 0 1rem; padding-left: 1.4rem; }
+.rich-text li { margin-bottom: .35rem; }
+.rich-text li[data-list="bullet"] { list-style-type: disc; }
+.rich-text blockquote { margin: 1.2rem 0; padding: .6rem 1.1rem; border-left: 4px solid var(--accent); border-radius: 0 10px 10px 0; color: var(--muted); background: #f6f9fd; font-style: italic; }
+.rich-text img { display: block; max-width: 100%; height: auto; margin: 1.2rem auto; border-radius: 12px; }
+.rich-text iframe, .rich-text .ql-video { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; margin: 1.2rem 0; border: 0; border-radius: 12px; }
+.rich-text pre { padding: 12px 14px; border-radius: 10px; background: #f3f6fa; white-space: pre-wrap; }
+
+/* Quill alignment and indent classes */
+.rich-text .ql-align-center { text-align: center; }
+.rich-text .ql-align-right { text-align: right; }
+.rich-text .ql-align-justify { text-align: justify; }
+.rich-text .ql-indent-1 { padding-left: 2em; }
+.rich-text .ql-indent-2 { padding-left: 4em; }
+.rich-text .ql-indent-3 { padding-left: 6em; }
+.rich-text li.ql-indent-1 { margin-left: 1.5em; padding-left: 0; }
+.rich-text li.ql-indent-2 { margin-left: 3em; padding-left: 0; }
+.rich-text li.ql-indent-3 { margin-left: 4.5em; padding-left: 0; }
+
+/* Smaller variant for cards and side panels */
+.rich-text.compact { font-size: .95rem; line-height: 1.65; }
+.rich-text.compact p { margin-bottom: .6rem; }

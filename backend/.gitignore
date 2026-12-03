@@ -1,0 +1,31 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Laravel
+/backend/vendor/
+/backend/storage/logs/*.log
+/backend/public/storage
+/backend/bootstrap/cache/*.php
+
+# React
+/frontend/node_modules/
+/frontend/dist/
+/frontend/build/
+
+# Dependencies
+node_modules/
+vendor/
+
+# IDE
+.vscode/
+.idea/
+
+# Database backups
+*.sql
+*.sqlite
+
+# System files
+.DS_Store
+Thumbs.db
