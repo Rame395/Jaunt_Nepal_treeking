@@ -4,8 +4,11 @@
 export const API_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 
 // Laravel admin dashboard
+const adminOrigin = API_URL.startsWith('http')
+  ? API_URL.replace(/^(https?:\/\/)api\./i, '$1').replace(/\/api$/, '')
+  : 'http://127.0.0.1:8000';
 export const ADMIN_URL = import.meta.env.VITE_ADMIN_URL
-  || (API_URL.startsWith('http') ? API_URL.replace(/\/api$/, '') : 'http://127.0.0.1:8000') + '/admin';
+  || `${adminOrigin}/admin`;
 
 const TOKEN_KEY = 'jn_token';
 

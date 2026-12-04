@@ -1,9 +1,13 @@
+@php
+    $adminBrand = \App\Models\SiteSetting::current()->publicSettings();
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Admin login · Jaunt Nepal</title>
+    <link rel="icon" href="{{ $adminBrand['favicon'] ?: $adminBrand['logo'] }}">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
@@ -11,12 +15,13 @@
     <style>
         body { display: grid; min-height: 100vh; place-items: center; background: linear-gradient(135deg, #082f61, #0b3f80 60%, #1a5aa8); }
         .login-card { width: min(420px, 92vw); padding: 34px; border-radius: 18px; background: #fff; box-shadow: 0 24px 60px rgb(0 0 0 / 25%); }
+        .login-logo { display: block; width: 120px; height: 120px; margin: 0 auto 1rem; object-fit: contain; }
     </style>
 </head>
 <body>
 <div class="login-card">
     <div class="text-center mb-4">
-        <span class="brand-mark mx-auto mb-3" style="width:54px;height:54px;font-size:1.4rem"><i class="fa-solid fa-mountain-sun"></i></span>
+        <img class="login-logo" src="{{ $adminBrand['logo'] }}" alt="{{ $adminBrand['site_name'] }} logo">
         <h1 class="h4 fw-bold mb-1">Jaunt Nepal Admin</h1>
         <p class="text-secondary small mb-0">Sign in to manage treks, bookings and users.</p>
     </div>
