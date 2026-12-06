@@ -20,6 +20,12 @@ trait HasImage
         if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
             return $path;
         }
+        if (str_starts_with($path, '/images/')) {
+            return config('frontend.url').$path;
+        }
+        if (str_starts_with($path, '/')) {
+            return url($path);
+        }
         if (str_contains($path, '/')) {
             return url(Storage::disk('public')->url($path));
         }

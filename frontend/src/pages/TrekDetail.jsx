@@ -41,13 +41,6 @@ const TABS = [
   ['gallery', 'Gallery', 'fa-images'],
 ];
 
-const DEFAULT_GEAR = [
-  { group: 'Clothing', icon: 'fa-shirt', items: ['Down jacket (−10 °C rated)', 'Waterproof shell jacket & trousers', 'Fleece / mid layer', 'Thermal base layers', 'Trekking trousers & shirts', 'Warm hat, sun hat & buff'] },
-  { group: 'Footwear', icon: 'fa-shoe-prints', items: ['Broken-in waterproof trekking boots', 'Camp shoes / sandals', 'Wool trekking socks (4–5 pairs)', 'Gaiters (winter season)'] },
-  { group: 'Equipment', icon: 'fa-compass', items: ['Sleeping bag (−15 °C, can be rented)', 'Trekking poles', '35–45 L daypack with rain cover', 'Headlamp & spare batteries', 'Water bottles / purifier'] },
-  { group: 'Personal & documents', icon: 'fa-passport', items: ['Passport & 4 photos', 'Travel insurance (covering 6,000 m)', 'Sunglasses, sunscreen & lip balm', 'Personal first-aid kit', 'Power bank & adapters'] },
-];
-
 /** "Day 3: Namche Bazaar (3,440 m) - Acclimatisation hike" → { title, text } */
 function parseDay(item, i) {
   if (item && typeof item === 'object') {
@@ -77,6 +70,62 @@ const mediaUrl = (value) => {
   return img(src);
 };
 
+function availableTabIds(trek) {
+  if (!trek) return TABS.map(([id]) => id);
+  const details = trek.details && typeof trek.details === 'object' && !Array.isArray(trek.details) ? trek.details : {};
+  const includes = textList(trek.includes);
+  const days = (Array.isArray(trek.itinerary) ? trek.itinerary : []).map(parseDay);
+  const gallery = [...list(trek.gallery), ...list(details.gallery)];
+  const faqs = (Array.isArray(details.faqs) ? details.faqs : []).filter((faq) => text(faq?.question || faq?.q) && text(faq?.answer || faq?.a));
+  const gearGroups = Array.isArray(details.gear_list) && details.gear_list.some((group) => textList(group?.items).length);
+  const hasGear = gearGroups || textList(details.packing_list).length > 0;
+  const hasTransport = text(details.transportation) || includes.some((item) => /transport|transfer|flight|vehicle/i.test(item))
+    || days.some((day) => /flight|fly|drive|bus|vehicle|jeep|transfer/i.test(`${day.title} ${day.text}`));
+  const hasMeals = text(details.meals) || includes.some((item) => /meal|food|breakfast|lunch|dinner/i.test(item))
+    || textList(trek.excludes).some((item) => /meal|food/i.test(item));
+  const hasAccommodation = text(details.accommodation_short) || text(details.accommodation) || text(details.kathmandu_accommodation)
+    || includes.some((item) => /accommodation|teahouse|hotel/i.test(item));
+  const hasPermits = textList(details.permits).length > 0 || includes.some((item) => /permit|park fee/i.test(item));
+  const hasElevation = [...list(details.elevation_profile), ...days.filter((day) => day.altitude)].length > 1;
+  const hasMap = Boolean(details.route_map_image_url || details.route_map_image || trek.map_image_url || trek.map_image);
+  const hasGallery = Boolean(trek.image_url || trek.image || gallery.length);
+  const hasOverview = Boolean(trek.description || trek.summary);
+  const hasIntroduction = Boolean(details.introduction || trek.summary || details.main_attraction);
+  const hasHighlights = textList(details.highlights).length > 0 || textList(trek.highlights).length > 0;
+  const hasWhyChoose = Array.isArray(details.why_choose)
+    ? details.why_choose.some((item) => typeof item === 'string' ? text(item) : text(item?.title) || text(item?.text) || text(item?.description))
+    : textList(details.why_choose).length > 0;
+  const hasDifficulty = Boolean(trek.difficulty || details.walking_hours || details.terrain || details.fitness);
+  const hasBestTime = Boolean(trek.season || details.best_time);
+  const hasCost = trek.price != null || details.private_price != null || details.cost_note;
+  const hasAltitudeSafety = Boolean(details.altitude_sickness);
+  const hasSafety = Boolean(details.safety || textList(trek.excludes).some((item) => /insurance|rescue/i.test(item)));
+  const available = {
+    introduction: hasIntroduction,
+    overview: hasOverview,
+    highlights: hasHighlights,
+    'why-choose': hasWhyChoose,
+    itinerary: days.length > 0,
+    map: hasMap,
+    elevation: hasElevation,
+    difficulty: hasDifficulty,
+    'best-time': hasBestTime,
+    cost: hasCost,
+    accommodation: hasAccommodation,
+    meals: hasMeals,
+    transportation: Boolean(hasTransport),
+    permits: hasPermits,
+    gear: hasGear || Boolean(details.gear_pdf_url || details.gear_pdf),
+    altitude: hasAltitudeSafety,
+    safety: hasSafety,
+    faqs: faqs.length > 0,
+    reviews: Array.isArray(trek.reviews) && trek.reviews.length > 0,
+    gallery: hasGallery,
+  };
+
+  return TABS.filter(([id]) => available[id]).map(([id]) => id);
+}
+
 /* ------------------------------------------------------------------ */
 function BookingBox({ trek }) {
   const { user } = useAuth();
@@ -104,6 +153,15 @@ function BookingBox({ trek }) {
     }));
   }, [user, f.setV]);
 
+  const whatsappBookingMessage = booking ? [
+    `Hello Jaunt Nepal, I submitted a booking request${booking.reference ? ` (${booking.reference})` : ''}.`,
+    `Trek: ${booking.trek_name || trek.name}`,
+    `Travel date: ${booking.travel_date || f.v.travel_date}`,
+    `Travelers: ${booking.travelers || f.v.travelers}`,
+    `Name: ${f.v.name}`,
+    `Phone/WhatsApp: ${f.v.phone}`,
+  ].join('\n') : '';
+
   if (f.sent) {
     return (
       <div className="td-book-body">
@@ -112,6 +170,9 @@ function BookingBox({ trek }) {
           <p className="mb-1 mt-2">Our team will follow up using the contact details you provided.</p>
           {booking?.reference && <small>Reference: {booking.reference}</small>}
         </div>
+        {SITE.whatsapp && booking && <a className="btn btn-wa w-100" href={waLink(whatsappBookingMessage)} target="_blank" rel="noreferrer">
+          <i className="fa-brands fa-whatsapp me-1" />Send booking details on WhatsApp
+        </a>}
         {user && <Link to="/profile?tab=bookings" className="btn btn-brand w-100">View my bookings</Link>}
         <button type="button" className="btn btn-link w-100 mt-1" onClick={() => { setBooking(null); f.reset(); }}>Book another date</button>
       </div>
@@ -237,18 +298,14 @@ function InquiryModal({ trek, open, onClose }) {
 }
 
 /* ------------------------------------------------------------------ */
-function Itinerary({ days, totalDays }) {
+function Itinerary({ days }) {
   const [open, setOpen] = useState(() => new Set([0]));
   const all = open.size === days.length;
   const toggle = (i) => setOpen((s) => { const n = new Set(s); n.has(i) ? n.delete(i) : n.add(i); return n; });
 
-  const durationNote = totalDays && days.length !== totalDays
-    ? `This trek is listed as ${totalDays} days, but ${days.length} itinerary day${days.length === 1 ? '' : 's'} are currently provided. Ask our team for the complete day-by-day plan.`
-    : '';
-  if (!days.length) return <><p className="muted">The day-by-day itinerary will be shared on request.</p>{durationNote && <p className="td-itinerary-note">{durationNote}</p>}</>;
+  if (!days.length) return null;
   return (
     <>
-      {durationNote && <p className="td-itinerary-note">{durationNote}</p>}
       <div className="d-flex justify-content-end mb-3">
         <button type="button" className="td-link-btn" onClick={() => setOpen(all ? new Set() : new Set(days.map((_, i) => i)))}>
           <i className={`fa-solid ${all ? 'fa-compress' : 'fa-expand'} me-1`} />{all ? 'Collapse all' : 'Expand all'}
@@ -267,7 +324,7 @@ function Itinerary({ days, totalDays }) {
               </button>
               <div className="td-day-body">
                 <div>
-                  {d.text ? <p>{d.text}</p> : <p className="muted">Details for this day are shared in your trip pack.</p>}
+                  {d.text && <p>{d.text}</p>}
                   {(d.duration || d.meals || d.stay) && (
                     <ul className="td-day-meta">
                       {d.duration && <li><i className="fa-regular fa-clock" />{d.duration}</li>}
@@ -285,23 +342,13 @@ function Itinerary({ days, totalDays }) {
   );
 }
 
-function ElevationProfile({ points, maxAltitude }) {
+function ElevationProfile({ points }) {
   const valid = (Array.isArray(points) ? points : []).map((point, index) => ({
     label: String(point?.label || point?.place || point?.name || `Point ${index + 1}`),
     altitude: Number(point?.altitude ?? point?.elevation),
   })).filter((point) => Number.isFinite(point.altitude) && point.altitude > 0);
 
-  if (valid.length < 2) {
-    return (
-      <div className="td-elevation-empty">
-        <i className="fa-solid fa-mountain-sun" aria-hidden="true" />
-        <div>
-          <strong>{maxAltitude ? `Highest point: ${meters(maxAltitude)}` : 'Elevation data coming soon'}</strong>
-          <p>Day-by-day elevations have not been provided for this itinerary yet.</p>
-        </div>
-      </div>
-    );
-  }
+  if (valid.length < 2) return null;
 
   const width = 900;
   const height = 300;
@@ -413,7 +460,7 @@ export default function TrekDetail() {
   } : {});
   const [inquiry, setInquiry] = useState(false);
   const [photo, setPhoto] = useState(0);
-  const tabIds = useMemo(() => TABS.map(([id]) => id), []);
+  const tabIds = useMemo(() => availableTabIds(t), [t]);
   const active = useScrollSpy(tabIds);
   const tabsRef = useRef(null);
 
@@ -435,8 +482,9 @@ export default function TrekDetail() {
     );
   }
 
-  /* ---- derived data with fallbacks ---- */
-  const region = t.region || 'Nepal';
+  /* ---- per-trek data ---- */
+  const country = t.country || ({ nepal: 'Nepal', bhutan: 'Bhutan', tibet: 'Tibet' }[t.destination] || 'Nepal');
+  const region = t.region || country;
   const details = t.details && typeof t.details === 'object' && !Array.isArray(t.details) ? t.details : {};
   const galleryEntries = [...list(t.gallery), ...list(details.gallery)];
   const galleryPhotos = galleryEntries.map((entry) => {
@@ -447,59 +495,56 @@ export default function TrekDetail() {
       caption: typeof entry === 'object' ? text(entry?.caption) : '',
     };
   }).filter((entry) => entry.src);
-  const photos = [...new Set([imageSrc(t), ...galleryPhotos.map((entry) => entry.src)].filter(Boolean))];
-  const hero = photos[photo] || photos[0];
+  const coverPhoto = t.image_url || (t.image ? imageSrc(t) : '');
+  const photos = [...new Set([coverPhoto, ...galleryPhotos.map((entry) => entry.src)].filter(Boolean))];
+  const hero = photos[photo] || photos[0] || '';
   const days = (t.itinerary || []).map(parseDay);
   const includes = list(t.includes);
   const excludes = list(t.excludes);
   const reviews = Array.isArray(t.reviews) ? t.reviews : [];
   const rating = reviews.length ? reviews.reduce((s, r) => s + Number(r.rating || 5), 0) / reviews.length : Number(t.rating) || 0;
-  const suppliedGear = textList(details.packing_list).length ? textList(details.packing_list) : t.gear_list;
-  const gear = Array.isArray(suppliedGear) && suppliedGear.length
-    ? (typeof suppliedGear[0] === 'string' ? [{ group: 'What to pack', icon: 'fa-suitcase-rolling', items: suppliedGear }] : suppliedGear)
-    : DEFAULT_GEAR;
-  const highlights = textList(details.highlights).length ? textList(details.highlights) : textList(t.highlights).length
-    ? textList(t.highlights)
-    : days.filter((day) => day.title && !/rest|acclim|fly|drive|return/i.test(`${day.title} ${day.text}`)).slice(0, 8).map((day) => day.title);
-  const whyChoose = textList(details.why_choose).length ? textList(details.why_choose) : [
-    `${t.days}-day itinerary through the ${region} region`,
-    ...(t.altitude ? [`A published high point of ${meters(t.altitude)}`] : []),
-    includes.some((item) => /guide|porter/i.test(item))
-      ? 'Local guide and porter support are listed in the package inclusions'
-      : 'Plan directly with the Jaunt Nepal team',
-  ];
+  const rawGear = Array.isArray(details.gear_list) && details.gear_list.length ? details.gear_list : t.gear_list;
+  const legacyGear = textList(details.packing_list);
+  const gear = Array.isArray(rawGear) && rawGear.length
+    ? rawGear.map((group) => ({
+      group: text(group?.group) || 'Packing list',
+      icon: text(group?.icon),
+      items: textList(group?.items),
+    })).filter((group) => group.items.length)
+    : legacyGear.length ? [{ group: 'What to pack', icon: 'fa-suitcase-rolling', items: legacyGear }] : [];
+  const highlights = textList(details.highlights).length ? textList(details.highlights) : textList(t.highlights);
+  const whyChoose = Array.isArray(details.why_choose)
+    ? details.why_choose.map((item) => typeof item === 'string'
+      ? text(item)
+      : [text(item?.title), text(item?.text) || text(item?.description)].filter(Boolean).join(' — ')).filter(Boolean)
+    : textList(details.why_choose);
   const elevationProfile = list(details.elevation_profile).length
     ? list(details.elevation_profile)
     : days.filter((day) => day.altitude);
   const suppliedFaqs = (Array.isArray(details.faqs) ? details.faqs : [])
-    .map((faq) => ({ question: text(faq?.question), answer: text(faq?.answer) }))
+    .map((faq) => ({ question: text(faq?.question || faq?.q), answer: text(faq?.answer || faq?.a) }))
     .filter((faq) => faq.question && faq.answer);
-  const faqItems = suppliedFaqs.length ? suppliedFaqs : [
-      { question: `How long is the ${t.name}?`, answer: `The published itinerary is ${t.days} days.` },
-      { question: 'What is the highest point?', answer: t.altitude ? `The listed maximum altitude is ${meters(t.altitude)}.` : 'Check with our team for the route high point.' },
-      { question: 'When is the best time to go?', answer: t.season || text(details.best_time) || 'Ask our team about current seasonal conditions for your dates.' },
-      { question: 'What is included in the price?', answer: includes.length ? includes.join('; ') : 'Request a current, itemized quote before booking.' },
-      { question: 'Can I request a private trek?', answer: 'Yes. Send an inquiry with your dates and group size for a private-trip quote.' },
-    ];
+  const faqItems = suppliedFaqs;
   const stars = (n) => [...Array(5)].map((_, i) => <i key={i} className={`fa-${i < Math.round(n) ? 'solid' : 'regular'} fa-star`} />);
 
   const tripFacts = [
     ['fa-calendar-days', 'Duration', `${t.days} days`],
-    ['fa-mountain', 'Max elevation', meters(t.altitude)],
-    ['fa-bed', 'Accommodation', text(details.accommodation) || includes.find((item) => /accommodation|teahouse|hotel/i.test(item)) || 'Ask for package details'],
-    ['fa-sun', 'Best season', t.season || text(details.best_time) || 'Ask for seasonal advice'],
-    ['fa-users', 'Group size', text(details.group_size) || 'Confirm for your departure'],
-    ['fa-signal', 'Difficulty', t.difficulty || 'Moderate'],
-  ];
+    ['fa-person-walking', 'Walking days', details.walking_days ? `${details.walking_days} days` : ''],
+    ['fa-mountain', 'Max elevation', t.altitude ? meters(t.altitude) : ''],
+    ['fa-bed', 'Accommodation', text(details.accommodation_short) || text(details.accommodation) || includes.find((item) => /accommodation|teahouse|hotel/i.test(item)) || ''],
+    ['fa-sun', 'Best season', t.season || text(details.best_time)],
+    ['fa-users', 'Group size', text(details.group_size)],
+    ['fa-signal', 'Difficulty', text(t.difficulty)],
+  ].filter(([, , value]) => value);
   const stats = [
-    ['fa-earth-asia', 'Country', t.country || 'Nepal'],
+    ['fa-earth-asia', 'Country', country],
     ['fa-calendar-days', 'Duration', `${t.days} days`],
-    ['fa-mountain-sun', 'Elevation', meters(t.altitude)],
-    ['fa-layer-group', 'Range', t.range || `${region} Himalaya`],
-  ];
+    ['fa-mountain-sun', 'Elevation', t.altitude ? meters(t.altitude) : ''],
+    ['fa-layer-group', 'Region', text(details.mountain_range) || t.range || region],
+  ].filter(([, , value]) => value);
 
   const goTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  const mapSrc = mediaUrl(text(details.route_map_image) || t.map_image_url || t.map_image);
+  const mapSrc = mediaUrl(text(details.route_map_image_url) || text(details.route_map_image) || t.map_image_url || t.map_image);
   const permitItems = textList(details.permits).length
     ? textList(details.permits)
     : includes.filter((item) => /permit|park fee/i.test(item));
@@ -511,9 +556,14 @@ export default function TrekDetail() {
   const mealDetails = text(details.meals) || includes.filter((item) => /meal|food|breakfast|lunch|dinner/i.test(item)).join('. ');
   const accommodationDetails = text(details.accommodation) || includes.find((item) => /accommodation|teahouse|hotel/i.test(item));
   const kathmanduAccommodation = text(details.kathmandu_accommodation);
+  const accommodationShort = text(details.accommodation_short);
   const privatePrice = Number(details.private_price);
   const hasPrivatePrice = Number.isFinite(privatePrice) && privatePrice > 0;
-  const bestSeason = t.season || text(details.best_time);
+  const oldPrice = Number(details.old_price ?? t.old_price);
+  const hasOldPrice = Number.isFinite(oldPrice) && oldPrice > Number(t.price || 0);
+  const gearPdf = mediaUrl(text(details.gear_pdf_url) || text(details.gear_pdf));
+  const hasSafetyInsuranceNote = excludes.some((item) => /insurance|rescue/i.test(item));
+  const visibleTabs = TABS.filter(([id]) => tabIds.includes(id));
   const faqStructuredData = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -527,7 +577,7 @@ export default function TrekDetail() {
 
   return (
     <div className="trek-detail">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqStructuredData }} />
+      {faqItems.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqStructuredData }} />}
       {/* ---------- Title + breadcrumb ---------- */}
       <header className="td-head container">
         <nav aria-label="breadcrumb">
@@ -541,14 +591,14 @@ export default function TrekDetail() {
         <h1 className="td-title">{t.name} <span>{t.days}-Day Trek</span></h1>
         <div className="td-head-meta">
           {rating > 0 && <span className="td-rating">{stars(rating)} <b>{rating.toFixed(1)}</b>{reviews.length > 0 && <small>({reviews.length} reviews)</small>}</span>}
-          <span><i className="fa-solid fa-location-dot" />{region}, {t.country || 'Nepal'}</span>
+          <span><i className="fa-solid fa-location-dot" />{region}, {country}</span>
           {t.difficulty && <span className="td-chip">{t.difficulty}</span>}
         </div>
       </header>
 
       {/* ---------- Hero image ---------- */}
       <section className="container">
-        <div className="td-hero" style={{ backgroundImage: `url('${hero}')` }}>
+        <div className="td-hero" style={{ backgroundImage: hero ? `url('${hero}')` : 'linear-gradient(135deg, var(--brand-dark), var(--brand))' }}>
           <div className="td-hero-shade" />
           <div className="td-hero-copy">
             <span className="td-hero-badge"><i className="fa-solid fa-mountain-sun" />{region} Region</span>
@@ -576,7 +626,7 @@ export default function TrekDetail() {
             <p><i className="fa-regular fa-calendar me-1" />Duration: <b>{t.days} days</b></p>
             <div className="td-price">
               <small>From</small>
-              {t.old_price > t.price && <del>{money(t.old_price)}</del>}
+              {hasOldPrice && <del>{money(oldPrice)}</del>}
               <strong>{money(t.price)}</strong>
               <small>per person</small>
             </div>
@@ -604,25 +654,25 @@ export default function TrekDetail() {
             </div>
           ))}
         </div>
-        <article id="introduction" className="td-intro td-section td-reveal">
+        {tabIds.includes('introduction') && <article id="introduction" className="td-intro td-section td-reveal">
           <div>
             <span className="td-label">Introduction</span>
             <h2>{t.name}</h2>
-            <p>{text(details.introduction) || t.summary || `Explore the ${region} region on a ${t.days}-day trek.`}</p>
+            {(text(details.introduction) || t.summary) && <p>{text(details.introduction) || t.summary}</p>}
           </div>
           <ul>
-            <li><i className="fa-solid fa-location-dot" /><span>Location</span><strong>{region}, {t.country || 'Nepal'}</strong></li>
+            <li><i className="fa-solid fa-location-dot" /><span>Location</span><strong>{region}, {country}</strong></li>
             <li><i className="fa-regular fa-calendar" /><span>Duration</span><strong>{t.days} days</strong></li>
-            <li><i className="fa-solid fa-mountain-sun" /><span>Main attraction</span><strong>{text(details.main_attraction) || (t.altitude ? `Route high point: ${meters(t.altitude)}` : `${region} trekking route`)}</strong></li>
+            {details.main_attraction && <li><i className="fa-solid fa-mountain-sun" /><span>Main attraction</span><strong>{text(details.main_attraction)}</strong></li>}
           </ul>
-        </article>
+        </article>}
       </section>
 
       {/* ---------- Sticky tabs ---------- */}
       <div className="td-tabs-wrap">
         <div className="container">
           <div className="td-tabs" ref={tabsRef} role="tablist">
-            {TABS.map(([id, label, icon]) => (
+            {visibleTabs.map(([id, label, icon]) => (
               <button key={id} type="button" data-tab={id} role="tab" aria-selected={active === id} className={active === id ? 'on' : ''} onClick={() => goTo(id)}>
                 <i className={`fa-solid ${icon}`} />{label}
               </button>
@@ -636,178 +686,164 @@ export default function TrekDetail() {
         <div className="container">
           <div className="row g-4 g-xl-5">
             <div className="col-lg-8">
-              <article id="overview" className="td-section td-reveal">
+              {tabIds.includes('overview') && <article id="overview" className="td-section td-reveal">
                 <h2 className="td-h2">Overview</h2>
                 {t.description
                   ? <div className="td-prose" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(t.description) }} />
                   : <p className="td-prose">{t.summary}</p>}
-              </article>
+              </article>}
 
-              <article id="highlights" className="td-section td-reveal">
+              {tabIds.includes('highlights') && <article id="highlights" className="td-section td-reveal">
                 <h2 className="td-h2">Route Highlights</h2>
-                {highlights.length
-                  ? <div className="td-highlights"><ul>{highlights.map((h, i) => <li key={`${h}-${i}`}><i className="fa-solid fa-check" />{h}</li>)}</ul></div>
-                  : <p className="td-prose">Route highlights will be added when confirmed for this itinerary.</p>}
-              </article>
+                <div className="td-highlights"><ul>{highlights.map((h, i) => <li key={`${h}-${i}`}><i className="fa-solid fa-check" />{h}</li>)}</ul></div>
+              </article>}
 
-              <article id="why-choose" className="td-section td-reveal">
+              {tabIds.includes('why-choose') && <article id="why-choose" className="td-section td-reveal">
                 <h2 className="td-h2">Why Choose This Trek?</h2>
                 <ul className="td-why-grid">
                   {whyChoose.map((item, index) => (
                     <li key={`${item}-${index}`}><span>{String(index + 1).padStart(2, '0')}</span><p>{item}</p></li>
                   ))}
                 </ul>
-              </article>
+              </article>}
 
-              <article id="itinerary" className="td-section td-reveal">
+              {tabIds.includes('itinerary') && <article id="itinerary" className="td-section td-reveal">
                 <h2 className="td-h2">Itinerary</h2>
-                <Itinerary days={days} totalDays={Number(t.days)} />
-              </article>
+                <Itinerary days={days} />
+              </article>}
 
-              <article id="map" className="td-section td-reveal">
+              {tabIds.includes('map') && <article id="map" className="td-section td-reveal">
                 <h2 className="td-h2">Route Map</h2>
                 <div className="td-map">
-                  {mapSrc
-                    ? <img src={mapSrc} alt={`${t.name} route map`} loading="lazy" />
-                    : <iframe title={`${t.name} map`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" src={`https://maps.google.com/maps?q=${encodeURIComponent(`${t.name}, ${region}, Nepal`)}&z=9&output=embed`} />}
+                  <img src={mapSrc} alt={`${t.name} route map`} loading="lazy" />
                 </div>
-              </article>
+              </article>}
 
-              <article id="elevation" className="td-section td-reveal">
+              {tabIds.includes('elevation') && <article id="elevation" className="td-section td-reveal">
                 <h2 className="td-h2">Elevation Profile</h2>
-                <ElevationProfile points={elevationProfile} maxAltitude={t.altitude} />
-              </article>
+                <ElevationProfile points={elevationProfile} />
+              </article>}
 
-              <article id="difficulty" className="td-section td-reveal">
+              {tabIds.includes('difficulty') && <article id="difficulty" className="td-section td-reveal">
                 <h2 className="td-h2">Difficulty & Fitness</h2>
                 <div className="td-info-grid">
-                    <div className="td-info-card"><span>Route grade</span><strong>{t.difficulty || 'Ask for current route grading'}</strong></div>
-                    <div className="td-info-card"><span>Walking hours</span><strong>{text(details.walking_hours) || 'Not specified'}</strong></div>
-                    <div className="td-info-card"><span>Terrain</span><strong>{text(details.terrain) || 'See day-by-day itinerary'}</strong></div>
-                    <div className="td-info-card"><span>Fitness preparation</span><strong>{text(details.fitness) || 'Build regular walking fitness and discuss personal health needs with a clinician before booking.'}</strong></div>
+                    {t.difficulty && <div className="td-info-card"><span>Route grade</span><strong>{t.difficulty}</strong></div>}
+                    {details.walking_hours && <div className="td-info-card"><span>Walking hours</span><strong>{text(details.walking_hours)}</strong></div>}
+                    {details.terrain && <div className="td-info-card"><span>Terrain</span><div className="td-prose" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(text(details.terrain)) }} /></div>}
+                    {details.fitness && <div className="td-info-card"><span>Fitness preparation</span><div className="td-prose" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(text(details.fitness)) }} /></div>}
                 </div>
-              </article>
+              </article>}
 
-              <article id="best-time" className="td-section td-reveal">
+              {tabIds.includes('best-time') && <article id="best-time" className="td-section td-reveal">
                 <h2 className="td-h2">Best Time to Trek</h2>
                 <div className="td-info-panel">
                     <i className="fa-solid fa-sun" aria-hidden="true" />
                     <div>
-                      <strong>{bestSeason || 'Ask our team about seasonal conditions'}</strong>
-                      <p>Weather and trail conditions vary by year and altitude. Confirm the latest conditions for your dates before booking.</p>
+                      {t.season && <strong>{t.season}</strong>}
+                      {details.best_time && <div className="td-prose" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(text(details.best_time)) }} />}
                     </div>
                 </div>
-              </article>
+              </article>}
 
-              <article id="cost" className="td-section td-reveal">
+              {tabIds.includes('cost') && <article id="cost" className="td-section td-reveal">
                 <h2 className="td-h2">Trekking Cost</h2>
                 <div className="td-price-options">
                     <div className="td-price-option">
                       <span>Group / published rate</span>
                       <strong>{money(t.price)} <small>per person</small></strong>
-                      <p>{text(details.group_size) ? `Group size: ${text(details.group_size)}` : 'Ask us to confirm the group size for your departure.'}</p>
+                      {details.group_size && <p>Group size: {text(details.group_size)}</p>}
                     </div>
-                    <div className="td-price-option private">
+                    {hasPrivatePrice && <div className="td-price-option private">
                       <span>Private trek</span>
-                      <strong>{hasPrivatePrice ? `${money(privatePrice)} ` : 'Request a quote'}</strong>
-                      <p>{hasPrivatePrice ? 'Published private rate per person.' : 'Pricing depends on dates and group size.'}</p>
+                      <strong>{money(privatePrice)} <small>per person</small></strong>
                       <button type="button" className="btn btn-ghost btn-sm" onClick={() => setInquiry(true)}>Ask about private pricing</button>
-                    </div>
+                    </div>}
                 </div>
-              </article>
+                {details.cost_note && <p className="td-prose mt-3">{text(details.cost_note)}</p>}
+              </article>}
 
-              <div className="row g-3 td-section">
-                <div className="col-md-6" id="includes">
+              {(includes.length > 0 || excludes.length > 0) && <div className="row g-3 td-section">
+                {includes.length > 0 && <div className="col-md-6" id="includes">
                   <div className="td-cost td-reveal">
                     <h2 className="td-h3"><i className="fa-solid fa-circle-check" />Cost Includes</h2>
-                    {includes.length ? <ul className="check-list">{includes.map((x) => <li key={x}><i className="fa-solid fa-check" />{x}</li>)}</ul> : <p className="muted small mb-0">Ask us for the full list.</p>}
+                    <ul className="check-list">{includes.map((x) => <li key={x}><i className="fa-solid fa-check" />{x}</li>)}</ul>
                   </div>
-                </div>
-                <div className="col-md-6" id="excludes">
+                </div>}
+                {excludes.length > 0 && <div className="col-md-6" id="excludes">
                   <div className="td-cost no td-reveal">
                     <h2 className="td-h3"><i className="fa-solid fa-circle-xmark" />Cost Excludes</h2>
-                    {excludes.length ? <ul className="check-list no">{excludes.map((x) => <li key={x}><i className="fa-solid fa-xmark" />{x}</li>)}</ul> : <p className="muted small mb-0">Ask us for the full list.</p>}
+                    <ul className="check-list no">{excludes.map((x) => <li key={x}><i className="fa-solid fa-xmark" />{x}</li>)}</ul>
                   </div>
-                </div>
-              </div>
+                </div>}
+              </div>}
 
-              <article id="accommodation" className="td-section td-reveal">
+              {tabIds.includes('accommodation') && <article id="accommodation" className="td-section td-reveal">
                 <h2 className="td-h2">Accommodation</h2>
                 <div className="td-info-grid">
-                  <div className="td-info-card"><span>Kathmandu</span><strong>{kathmanduAccommodation || 'Not specified as included; confirm your hotel needs with the team.'}</strong></div>
-                  <div className="td-info-card"><span>Trekking region</span><strong>{accommodationDetails || 'Accommodation arrangements are confirmed with the final itinerary.'}</strong></div>
+                  {kathmanduAccommodation && <div className="td-info-card"><span>Kathmandu</span><strong>{kathmanduAccommodation}</strong></div>}
+                  {(accommodationShort || accommodationDetails) && <div className="td-info-card"><span>Trekking region</span><strong>{accommodationShort || accommodationDetails}</strong></div>}
                 </div>
-              </article>
+              </article>}
 
-              <article id="meals" className="td-section td-reveal">
+              {tabIds.includes('meals') && <article id="meals" className="td-section td-reveal">
                 <h2 className="td-h2">Food & Meals</h2>
                 <div className="td-info-panel">
                   <i className="fa-solid fa-utensils" aria-hidden="true" />
                   <div>
-                    <p>{mealDetails || 'The meal plan will be confirmed in your itemized package quote.'}</p>
-                    {excludes.some((item) => /meal|food/i.test(item)) && <small>Package note: {excludes.filter((item) => /meal|food/i.test(item)).join('; ')}</small>}
+                    {mealDetails && <p>{mealDetails}</p>}
+                    {excludes.some((item) => /meal|food/i.test(item)) && <small>{excludes.filter((item) => /meal|food/i.test(item)).join('; ')}</small>}
                   </div>
                 </div>
-              </article>
+              </article>}
 
-              <article id="transportation" className="td-section td-reveal">
+              {tabIds.includes('transportation') && <article id="transportation" className="td-section td-reveal">
                 <h2 className="td-h2">Transportation</h2>
                 <div className="td-info-panel">
                   <i className="fa-solid fa-van-shuttle" aria-hidden="true" />
-                  <div>
-                    <p>{transportDetails || 'Transport arrangements are shown in the itinerary and confirmed in the package quote.'}</p>
-                    <small>Confirm which flights, vehicles, and local transfers are included in your selected package.</small>
-                  </div>
+                  <p>{transportDetails}</p>
                 </div>
-              </article>
+              </article>}
 
-              <article id="permits" className="td-section td-reveal">
+              {tabIds.includes('permits') && <article id="permits" className="td-section td-reveal">
                 <h2 className="td-h2">Permits & Fees</h2>
-                {permitItems.length
-                  ? <ul className="check-list">{permitItems.map((permit, index) => <li key={`${permit}-${index}`}><i className="fa-solid fa-check" />{permit}</li>)}</ul>
-                  : <div className="td-info-panel"><i className="fa-solid fa-file-shield" aria-hidden="true" /><div><p>Permit requirements and fees have not been itemized for this trek yet. Confirm the current permits and inclusions before booking.</p></div></div>}
-              </article>
+                <ul className="check-list">{permitItems.map((permit, index) => <li key={`${permit}-${index}`}><i className="fa-solid fa-check" />{permit}</li>)}</ul>
+              </article>}
 
-              <article id="gear" className="td-section td-reveal">
+              {tabIds.includes('gear') && <article id="gear" className="td-section td-reveal">
                 <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                   <h2 className="td-h2 mb-0">Packing List</h2>
-                  {t.gear_pdf_url
-                    ? <a className="btn btn-ghost btn-sm" href={t.gear_pdf_url} target="_blank" rel="noreferrer"><i className="fa-solid fa-download me-1" />Download PDF</a>
-                    : <a className="btn btn-ghost btn-sm" href={`mailto:${SITE.email}?subject=${encodeURIComponent(`Gear list: ${t.name}`)}`}><i className="fa-regular fa-envelope me-1" />Email me the full list</a>}
+                  {gearPdf && <a className="btn btn-ghost btn-sm" href={gearPdf} target="_blank" rel="noreferrer"><i className="fa-solid fa-download me-1" />Download PDF</a>}
                 </div>
-                <div className="td-gear">
-                  {gear.map((g) => (
-                    <div className="td-gear-group" key={g.group}>
+                {gear.length > 0 && <div className="td-gear">
+                  {gear.map((g, index) => (
+                    <div className="td-gear-group" key={`${g.group}-${index}`}>
                       <h3><i className={`fa-solid ${g.icon || 'fa-check'}`} />{g.group}</h3>
-                      <ul>{list(g.items).map((x) => <li key={x}>{x}</li>)}</ul>
+                      <ul>{g.items.map((x, itemIndex) => <li key={`${x}-${itemIndex}`}>{x}</li>)}</ul>
                     </div>
                   ))}
-                </div>
-              </article>
+                </div>}
+              </article>}
 
-              <article id="altitude" className="td-section td-reveal">
+              {tabIds.includes('altitude') && <article id="altitude" className="td-section td-reveal">
                 <h2 className="td-h2">Altitude Sickness</h2>
                 <div className="td-safety-note">
                   <i className="fa-solid fa-heart-pulse" aria-hidden="true" />
-                  <div>
-                    <p>{details.altitude_sickness || 'At altitude, tell your guide promptly about headache, nausea, dizziness, unusual fatigue, or worsening symptoms. Do not continue ascending while unwell; follow guide instructions and seek medical assessment.'}</p>
-                    <small>This information is general and does not replace medical advice. Ask a qualified clinician about your health and travel plans.</small>
-                  </div>
+                  <div className="td-prose" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(text(details.altitude_sickness)) }} />
                 </div>
-              </article>
+              </article>}
 
-              <article id="safety" className="td-section td-reveal">
+              {tabIds.includes('safety') && <article id="safety" className="td-section td-reveal">
                 <h2 className="td-h2">Safety & Emergency Arrangements</h2>
                 <div className="td-safety-note">
                   <i className="fa-solid fa-shield-halved" aria-hidden="true" />
                   <div>
-                    <p>{details.safety || 'Follow your guide’s instructions and confirm emergency contacts, evacuation arrangements, and local medical access before departure.'}</p>
-                    <small>{excludes.find((item) => /insurance|rescue/i.test(item)) || 'Check that your travel insurance covers trekking at the planned altitude and emergency evacuation.'}</small>
+                    {details.safety && <div className="td-prose" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(text(details.safety)) }} />}
+                    {hasSafetyInsuranceNote && <small>{excludes.find((item) => /insurance|rescue/i.test(item))}</small>}
                   </div>
                 </div>
-              </article>
+              </article>}
 
-              <article id="faqs" className="td-section td-reveal">
+              {tabIds.includes('faqs') && <article id="faqs" className="td-section td-reveal">
                 <h2 className="td-h2">Frequently Asked Questions</h2>
                 <div className="td-faqs">
                   {faqItems.map((faq, index) => (
@@ -817,60 +853,45 @@ export default function TrekDetail() {
                     </details>
                   ))}
                 </div>
-              </article>
+              </article>}
 
-              <article id="reviews" className="td-section td-reveal">
+              {tabIds.includes('reviews') && <article id="reviews" className="td-section td-reveal">
                 <h2 className="td-h2">Reviews</h2>
-                {reviews.length ? (
-                  <>
-                    <div className="td-review-summary">
-                      <strong>{rating.toFixed(1)}</strong>
-                      <div><div className="stars">{stars(rating)}</div><small>Based on {reviews.length} traveller review{reviews.length > 1 ? 's' : ''}</small></div>
-                    </div>
-                    <div className="d-grid gap-3">
-                      {reviews.map((r, i) => (
-                        <figure className="td-review" key={r.id || i}>
-                          <div className="td-review-head">
-                            <span className="td-avatar">{(r.name || 'T').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}</span>
-                            <div><strong>{r.name || 'Traveller'}</strong><small>{[r.country, r.date].filter(Boolean).join(' · ')}</small></div>
-                            <span className="stars ms-auto">{stars(r.rating || 5)}</span>
-                          </div>
-                          {r.title && <h4>{r.title}</h4>}
-                          <blockquote>{r.text || r.comment}</blockquote>
-                        </figure>
-                      ))}
-                    </div>
-                  </>
-                ) : (
-                  <div className="td-review-empty">
-                    <i className="fa-regular fa-comments" />
-                    <div>
-                      <strong>No verified trek-specific reviews yet</strong>
-                      <p className="muted small mb-0">Customer reviews will appear here after they have been verified.</p>
-                    </div>
-                  </div>
-                )}
-              </article>
+                <div className="td-review-summary">
+                  <strong>{rating.toFixed(1)}</strong>
+                  <div><div className="stars">{stars(rating)}</div><small>Based on {reviews.length} traveller review{reviews.length > 1 ? 's' : ''}</small></div>
+                </div>
+                <div className="d-grid gap-3">
+                  {reviews.map((r, i) => (
+                    <figure className="td-review" key={r.id || i}>
+                      <div className="td-review-head">
+                        <span className="td-avatar">{(r.name || 'T').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}</span>
+                        <div><strong>{r.name || 'Traveller'}</strong><small>{[r.country, r.date].filter(Boolean).join(' · ')}</small></div>
+                        <span className="stars ms-auto">{stars(r.rating || 5)}</span>
+                      </div>
+                      {r.title && <h4>{r.title}</h4>}
+                      <blockquote>{r.text || r.comment}</blockquote>
+                    </figure>
+                  ))}
+                </div>
+              </article>}
 
-              <article id="gallery" className="td-section td-reveal">
+              {tabIds.includes('gallery') && <article id="gallery" className="td-section td-reveal">
                 <h2 className="td-h2">Trek Gallery</h2>
-                {photos.length ? (
-                  <>
-                    <div className="td-gallery">
-                      {photos.map((src, index) => {
-                        const photoDetails = galleryPhotos.find((entry) => entry.src === src);
-                        return (
-                          <button type="button" key={`${src}-${index}`} onClick={() => { setPhoto(index); window.scrollTo({ top: 0, behavior: 'smooth' }); }} aria-label={`View ${photoDetails?.alt || `${t.name} photo ${index + 1}`} in the main image`}>
-                            <img src={src} alt={photoDetails?.alt || `${t.name} photo ${index + 1}`} loading="lazy" />
-                            {photoDetails?.caption && <span>{photoDetails.caption}</span>}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <small className="td-gallery-note">Only images provided for this trek are shown. Add verified route photographs in the trek details editor.</small>
-                  </>
-                ) : <p className="muted">Trek photographs will be added when available.</p>}
-              </article>
+                {photos.length > 1 ? (
+                  <div className="td-gallery">
+                    {photos.map((src, index) => {
+                      const photoDetails = galleryPhotos.find((entry) => entry.src === src);
+                      return (
+                        <button type="button" key={`${src}-${index}`} onClick={() => { setPhoto(index); window.scrollTo({ top: 0, behavior: 'smooth' }); }} aria-label={`View ${photoDetails?.alt || `${t.name} photo ${index + 1}`} in the main image`}>
+                          <img src={src} alt={photoDetails?.alt || `${t.name} photo ${index + 1}`} loading="lazy" />
+                          {photoDetails?.caption && <span>{photoDetails.caption}</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : <div className="td-gallery"><button type="button" onClick={() => { setPhoto(0); window.scrollTo({ top: 0, behavior: 'smooth' }); }} aria-label={`View ${t.name} cover photo in the main image`}><img src={photos[0]} alt={`${t.name} trekking photograph`} loading="lazy" /></button></div>}
+              </article>}
             </div>
 
             {/* ---------- Sidebar ---------- */}
@@ -880,7 +901,7 @@ export default function TrekDetail() {
                   <div className="td-book-head">
                     <div>
                       <small>Price from</small>
-                      {t.old_price > t.price && <del>{money(t.old_price)}</del>}
+                      {hasOldPrice && <del>{money(oldPrice)}</del>}
                       <strong>{money(t.price)}</strong>
                       <small>per person</small>
                     </div>

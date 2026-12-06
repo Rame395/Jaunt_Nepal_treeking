@@ -18,7 +18,11 @@ import useApi from '../hooks/useApi.js';
 import { ApiErrorBox } from '../components/Status.jsx';
 
 export default function Home() {
-  useEffect(() => { document.title = 'Jaunt Nepal | Trekking & Adventures'; }, []);
+  useEffect(() => {
+    document.title = 'Jaunt Nepal | Trekking & Adventures';
+    document.body.classList.add('home-page');
+    return () => document.body.classList.remove('home-page');
+  }, []);
 
   // One request loads every dynamic section on the home page.
   const home = useApi('/home');

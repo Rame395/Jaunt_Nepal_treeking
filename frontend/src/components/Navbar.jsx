@@ -186,7 +186,7 @@ export default function Navbar() {
   };
 
   const toggle = (name) => (e) => {
-    if (isExternalUrl(e.currentTarget?.href)) return;
+    if (isExternalUrl(e.currentTarget?.getAttribute('href'))) return;
     e.preventDefault();
     clearTimeout(closeTimer.current);
     if (isDesktop()) {

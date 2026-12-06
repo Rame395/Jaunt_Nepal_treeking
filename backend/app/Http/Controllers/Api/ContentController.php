@@ -67,8 +67,29 @@ class ContentController extends Controller
     public function trek(string $slug): JsonResponse
     {
         $trek = Trek::active()->where('slug', $slug)->firstOrFail();
-        $trek->includes = $trek->includes ?: Trek::DEFAULT_INCLUDES;
-        $trek->excludes = $trek->excludes ?: Trek::DEFAULT_EXCLUDES;
+        $details = $trek->details ?? [];
+        if (isset($details['gallery']) && is_array($details['gallery'])) {
+            $details['gallery'] = array_map(function ($image) {
+                if (is_string($image)) {
+                    return Trek::imageUrlFor($image);
+                }
+                if (is_array($image)) {
+                    foreach (['url', 'src'] as $key) {
+                        if (isset($image[$key]) && is_string($image[$key])) {
+                            $image[$key] = Trek::imageUrlFor($image[$key]);
+                        }
+                    }
+                }
+
+                return $image;
+            }, $details['gallery']);
+        }
+        foreach (['route_map_image', 'gear_pdf'] as $field) {
+            if (!empty($details[$field]) && is_string($details[$field])) {
+                $details[$field.'_url'] = Trek::imageUrlFor($details[$field]);
+            }
+        }
+        $trek->details = $details;
 
         return response()->json($trek);
     }

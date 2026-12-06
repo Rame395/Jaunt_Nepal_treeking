@@ -51,7 +51,6 @@ class BookingController extends Controller
             'notes' => $data['notes'] ?? null,
             'status' => 'pending',
         ]);
-
         return response()->json([
             'reference' => $booking->reference,
             'status' => $booking->status,

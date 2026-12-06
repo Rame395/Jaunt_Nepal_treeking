@@ -12,22 +12,6 @@ class Trek extends Model
 {
     use HasImage;
 
-    public const DEFAULT_INCLUDES = [
-        'Airport pickup and drop',
-        'Licensed English-speaking guide and porter',
-        'Teahouse accommodation with meals during the trek',
-        'Trekking permits and national park fees',
-        'Guide and porter insurance',
-    ];
-
-    public const DEFAULT_EXCLUDES = [
-        'International flights and visa',
-        'Travel and rescue insurance',
-        'Personal gear and tips',
-        'Hot showers, charging and bottled drinks',
-        'Meals in Kathmandu',
-    ];
-
     public const DIFFICULTIES = ['Easy', 'Easy–Moderate', 'Moderate', 'Challenging', 'Strenuous'];
 
     protected $fillable = [
