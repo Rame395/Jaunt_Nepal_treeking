@@ -485,6 +485,7 @@ export default function TrekDetail() {
   /* ---- per-trek data ---- */
   const country = t.country || ({ nepal: 'Nepal', bhutan: 'Bhutan', tibet: 'Tibet' }[t.destination] || 'Nepal');
   const region = t.region || country;
+  const regionSlug = t.trek_region?.slug || region.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const details = t.details && typeof t.details === 'object' && !Array.isArray(t.details) ? t.details : {};
   const galleryEntries = [...list(t.gallery), ...list(details.gallery)];
   const galleryPhotos = galleryEntries.map((entry) => {
@@ -584,7 +585,7 @@ export default function TrekDetail() {
           <ol className="td-crumbs">
             <li><Link to="/"><i className="fa-solid fa-house" /> Home</Link></li>
             <li><Link to="/trekking">Trekking</Link></li>
-            <li><Link to={`/trekking#region-${region.toLowerCase()}`}>{region} Region</Link></li>
+            <li><Link to={`/trekking?region=${encodeURIComponent(regionSlug)}`}>{region} Region</Link></li>
             <li aria-current="page">{t.name}</li>
           </ol>
         </nav>

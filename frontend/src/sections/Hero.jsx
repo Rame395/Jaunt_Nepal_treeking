@@ -24,7 +24,7 @@ const slides = [
     text: 'Follow ancient trails through mountain villages, deep valleys and the Annapurna range.',
     facts: [['Duration', '14–18 days'], ['Highest point', '5,416 m'], ['Best season', 'Mar–May, Oct–Nov']],
     buttons: [
-      { to: '/trekking#region-annapurna', label: 'Explore this trek', cls: 'hero-button-primary' },
+      { to: '/trekking?region=annapurna', label: 'Explore this region', cls: 'hero-button-primary' },
       { to: '/customize-trip', label: 'Customize my trip', cls: 'hero-button-secondary' },
     ],
   },

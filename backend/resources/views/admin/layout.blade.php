@@ -116,6 +116,7 @@
     if (window.tinymce) {
         tinymce.init({
             selector: 'textarea[data-rich-editor]',
+            license_key: 'gpl',
             height: 440,
             menubar: 'file edit view insert format tools table',
             plugins: 'advlist autolink lists link image table code preview fullscreen wordcount searchreplace visualblocks charmap',
@@ -126,6 +127,36 @@
             image_title: true,
             image_description: true,
             image_dimensions: true,
+            image_uploadtab: true,
+            automatic_uploads: true,
+            images_upload_handler: (blobInfo, progress) => new Promise((resolve, reject) => {
+                const request = new XMLHttpRequest();
+                request.open('POST', @json(route('admin.content-images.store')));
+                request.withCredentials = true;
+                request.setRequestHeader('X-CSRF-TOKEN', document.querySelector('meta[name="csrf-token"]').content);
+                request.setRequestHeader('Accept', 'application/json');
+                request.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+                request.upload.onprogress = event => {
+                    if (event.lengthComputable) progress(event.loaded / event.total * 100);
+                };
+                request.onload = () => {
+                    if (request.status < 200 || request.status >= 300) {
+                        reject(`Image upload failed (${request.status}). Check the file and try again.`);
+                        return;
+                    }
+                    try {
+                        const result = JSON.parse(request.responseText);
+                        if (typeof result.location !== 'string') throw new Error('Missing image URL.');
+                        resolve(result.location);
+                    } catch (error) {
+                        reject(`Image upload failed: ${error.message}`);
+                    }
+                };
+                request.onerror = () => reject('Image upload failed. Check your connection and try again.');
+                const formData = new FormData();
+                formData.append('file', blobInfo.blob(), blobInfo.filename());
+                request.send(formData);
+            }),
             link_default_target: '_blank',
             table_default_attributes: { border: '1' },
             content_style: 'body { font-family: Inter, Arial, sans-serif; font-size: 15px; line-height: 1.65; } table { width: 100%; border-collapse: collapse; } td, th { border: 1px solid #d5deeb; padding: 8px; } img { max-width: 100%; height: auto; }',
@@ -145,6 +176,39 @@
         const img = document.getElementById(input.dataset.preview);
         if (img && input.files[0]) { img.src = URL.createObjectURL(input.files[0]); img.classList.remove('d-none'); }
     }));
+    document.querySelectorAll('form').forEach(form => {
+        let resubmitting = false;
+        form.addEventListener('submit', event => {
+            if (resubmitting) {
+                resubmitting = false;
+                return;
+            }
+            if (!window.tinymce) return;
+            const editors = window.tinymce.get().filter(editor => form.contains(editor.getElement()));
+            if (!editors.length) return;
+
+            event.preventDefault();
+            const submitter = event.submitter?.form === form ? event.submitter : null;
+            Promise.all(editors.map(editor => editor.uploadImages()))
+                .then(() => {
+                    window.tinymce.triggerSave();
+                    window.setTimeout(() => {
+                        resubmitting = true;
+                        try {
+                            if (submitter) form.requestSubmit(submitter);
+                            else form.requestSubmit();
+                        } catch (error) {
+                            window.alert(`Could not submit the form. ${error.message || 'Please try again.'}`);
+                        } finally {
+                            resubmitting = false;
+                        }
+                    }, 0);
+                })
+                .catch(error => {
+                    window.alert(`Could not upload editor images. ${error.message || 'Please try again.'}`);
+                });
+        });
+    });
 </script>
 @stack('scripts')
 </body>

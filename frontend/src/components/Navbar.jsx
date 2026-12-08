@@ -247,23 +247,21 @@ export default function Navbar() {
                   {/* Left column: Region tabs + cross-border */}
                   <div className="jn-mega-side">
                     <span className="jn-mega-eyebrow">Nepal regions</span>
-                    <div className="jn-mega-tabs" role="tablist" aria-label="Trekking regions">
+                    <div className="jn-mega-tabs" role="group" aria-label="Trekking regions">
                       {regionTabs.map((tab) => (
-                        <button
+                        <Link
                           key={tab.key}
-                          type="button"
-                          role="tab"
-                          aria-selected={activeRegion === tab.key}
+                          to={tab.key === 'popular' ? '/trekking' : `/trekking?region=${encodeURIComponent(tab.slug)}`}
                           className={'jn-mega-tab' + (activeRegion === tab.key ? ' on' : '')}
                           onMouseEnter={() => selectRegion(tab.key)}
-                          onClick={() => selectRegion(tab.key)}
+                          onClick={() => setMenu(null)}
                         >
                           <span className="jn-mega-tab-left">
                             <span className="jn-mega-dot" aria-hidden="true" />
                             <span>{tab.label}</span>
                           </span>
                           <span className="jn-mega-count">{tab.count}</span>
-                        </button>
+                        </Link>
                       ))}
                     </div>
 
@@ -296,11 +294,12 @@ export default function Navbar() {
                         </p>
                       </div>
                       <Link
-                        to={activeRegion === 'popular' ? '/trekking' : `/trekking#region-${activeRegionTab?.slug || ''}`}
+                        to={activeRegion === 'popular' ? '/trekking' : `/trekking?region=${encodeURIComponent(activeRegionTab?.slug || '')}`}
                         className="jn-mega-all"
                         onClick={() => setMenu(null)}
                       >
-                        All Nepal treks <i className="fa-solid fa-arrow-right" />
+                        {activeRegion === 'popular' ? 'All Nepal treks' : `Explore ${activeRegionTab?.regionName || 'region'} Region`}
+                        <i className="fa-solid fa-arrow-right" />
                       </Link>
                     </div>
 

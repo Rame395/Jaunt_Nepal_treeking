@@ -91,6 +91,68 @@
 .result-line { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; color: var(--muted); font-size: .9rem; }
 .result-line strong { color: var(--ink); }
 
+.region-guide {
+    margin: 48px auto 0;
+    overflow: hidden;
+    border: 1px solid #e1e8f1;
+    border-radius: 26px;
+    background: #fff;
+    box-shadow: 0 18px 48px rgb(19 45 75 / 8%);
+}
+.region-guide-header {
+    padding: clamp(28px, 5vw, 52px);
+    border-bottom: 1px solid #e5ebf3;
+    background: linear-gradient(120deg, #eef5fc 0%, #f8fbff 52%, #fff 100%);
+}
+.region-guide-header.has-background {
+    display: flex;
+    min-height: 340px;
+    align-items: center;
+    background-color: #173c60;
+    background-position: center;
+    background-size: cover;
+}
+.region-guide-header.has-background .region-guide-eyebrow { border-color: rgb(255 255 255 / 45%); color: #fff; background: rgb(255 255 255 / 14%); }
+.region-guide-header.has-background h2,
+.region-guide-header.has-background .region-guide-intro,
+.region-guide-header.has-background .region-guide-count { color: #fff; }
+.region-guide-header-inner { max-width: 900px; margin: 0 auto; }
+.region-guide-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 14px;
+    padding: 7px 12px;
+    border: 1px solid #d5e4f4;
+    border-radius: 999px;
+    color: var(--brand);
+    background: #fff;
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+}
+.region-guide-header h2 {
+    margin: 0 0 12px;
+    color: var(--ink);
+    font-size: clamp(1.8rem, 4vw, 2.7rem);
+    font-weight: 800;
+    letter-spacing: -.035em;
+}
+.region-guide-intro { max-width: 780px; margin: 0 0 20px; color: #53677e; font-size: 1.05rem; line-height: 1.8; }
+.region-guide-count { display: inline-flex; align-items: center; color: var(--brand); font-size: .88rem; font-weight: 700; }
+.region-guide-body { padding: clamp(24px, 5vw, 56px); }
+.region-guide-content { max-width: 900px; margin: 0 auto; color: #42556b; font-size: 1rem; line-height: 1.85; }
+.region-guide-content h2 { margin: 2.4rem 0 .85rem; padding-bottom: .6rem; border-bottom: 1px solid #e5ebf3; color: var(--ink); font-size: clamp(1.35rem, 2.5vw, 1.75rem); letter-spacing: -.02em; }
+.region-guide-content h3 { margin: 1.8rem 0 .6rem; color: var(--brand); font-size: 1.2rem; }
+.region-guide-content p { margin-bottom: 1rem; }
+.region-guide-content ul, .region-guide-content ol { margin: .5rem 0 1.3rem; padding-left: 1.5rem; }
+.region-guide-content li { margin-bottom: .45rem; padding-left: .2rem; }
+.region-guide-content img { max-width: 100%; height: auto; margin: 1.4rem 0; border-radius: 16px; box-shadow: 0 10px 28px rgb(19 45 75 / 12%); }
+.region-guide-content table { display: block; width: 100%; margin: 1.5rem 0; overflow-x: auto; border-collapse: collapse; }
+.region-guide-content th, .region-guide-content td { min-width: 120px; padding: 12px 14px; border: 1px solid #dfe7f1; text-align: left; }
+.region-guide-content th { color: var(--ink); background: #f1f6fb; font-weight: 700; }
+.region-guide-content blockquote { margin: 1.5rem 0; padding: 16px 20px; border-left: 4px solid var(--accent); border-radius: 0 14px 14px 0; color: #52657b; background: #f5f8fc; }
+.region-guide-empty { max-width: 900px; margin: 0 auto; color: var(--muted); }
+
 /* Trek card upgrades */
 .trek-card { display: flex; flex-direction: column; }
 .trek-card .package-image-wrap { position: relative; display: block; height: 220px; overflow: hidden; }

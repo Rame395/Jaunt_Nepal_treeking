@@ -164,6 +164,7 @@ body.home-page.is-scrolled .main-navbar .login-link { color: var(--brand); }
     font-size: .86rem;
     font-weight: 500;
     text-align: left;
+    text-decoration: none;
     cursor: pointer;
     transition: background .18s, border-color .18s, color .18s, box-shadow .18s;
 }
@@ -493,6 +494,26 @@ main .guide-card h3 { margin: 5px 0 12px; color: var(--brand-dark); font-family:
 @media (max-width: 767.98px) { .gd-toolbar { align-items: stretch; flex-direction: column; } .gd-search { flex-basis: auto; width: 100%; } .gd-promise-section { padding: 56px 0; } .gd-promise-layout { grid-template-columns: 1fr; gap: 28px; } }
 @media (max-width: 480px) { .gd-promise-grid { grid-template-columns: 1fr; } .gd-promise-actions > * { flex: 1 1 100%; justify-content: center; } }
 @media (prefers-reduced-motion: reduce) { main .guide-card, .guide-card-media img { transition: none; } }
+
+/* ---------- Home page alternating section surfaces ---------- */
+body.home-page {
+    --home-cream: #fdfbf6;
+}
+body.home-page .best-packages-section,
+body.home-page .about-section,
+body.home-page .home-activities-section,
+body.home-page .rv-section,
+body.home-page .page-section.alt {
+    background-color: var(--home-cream);
+}
+body.home-page .associated-section,
+body.home-page .destinations-section,
+body.home-page .popular-regions,
+body.home-page .why2,
+body.home-page .blog-home,
+body.home-page .cta-wrap {
+    background-color: #fff;
+}
 
 /* ---------- About pages ---------- */
 .info-wrap { padding: 56px 0 80px; }

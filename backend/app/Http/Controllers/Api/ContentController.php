@@ -8,6 +8,7 @@ use App\Models\Destination;
 use App\Models\Faq;
 use App\Models\Guide;
 use App\Models\Post;
+use App\Models\Region;
 use App\Models\SiteSetting;
 use App\Models\Testimonial;
 use App\Models\Tour;
@@ -62,6 +63,11 @@ class ContentController extends Controller
         }
 
         return response()->json($q->get());
+    }
+
+    public function region(string $slug): JsonResponse
+    {
+        return response()->json(Region::where('slug', $slug)->firstOrFail());
     }
 
     public function trek(string $slug): JsonResponse

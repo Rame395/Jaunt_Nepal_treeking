@@ -18,6 +18,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/settings', [Admin\SiteSettingController::class, 'update'])->name('settings.update');
         Route::get('/menus', [Admin\SiteMenuController::class, 'edit'])->name('menus.edit');
         Route::put('/menus', [Admin\SiteMenuController::class, 'update'])->name('menus.update');
+        Route::post('/content-images', [Admin\ContentImageController::class, 'store'])->name('content-images.store');
 
         // Website content
         Route::resource('treks', Admin\TrekController::class)->except('show');

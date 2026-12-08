@@ -16,6 +16,7 @@ Route::get('/home', [ContentController::class, 'home']);
 Route::get('/site-settings', [ContentController::class, 'siteSettings']);
 Route::get('/treks', [ContentController::class, 'treks']);
 Route::get('/treks/{slug}', [ContentController::class, 'trek']);
+Route::get('/regions/{slug}', [ContentController::class, 'region']);
 Route::get('/tours', [ContentController::class, 'tours']);
 Route::get('/activities', [ContentController::class, 'activities']);
 Route::get('/destinations', [ContentController::class, 'destinations']);

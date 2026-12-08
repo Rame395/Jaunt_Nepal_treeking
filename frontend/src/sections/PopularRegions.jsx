@@ -62,12 +62,14 @@ export default function PopularRegions({ treks = [] }) {
         <div className="row g-4">
           {regions.map((region) => {
             const trek = findTrek(treks, region.name);
+            const regionSlug = trek?.trek_region?.slug || region.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+            const regionUrl = `/trekking?region=${encodeURIComponent(regionSlug)}`;
 
             return (
               <div className="col-md-6" key={region.name}>
                 <article className="region-card">
                   <Link
-                    to={trek ? `/trekking/${trek.slug}` : '/trekking'}
+                    to={regionUrl}
                     className="region-card-image"
                     aria-label={`Explore ${region.name} region`}
                   >
@@ -85,7 +87,7 @@ export default function PopularRegions({ treks = [] }) {
                       <li><i className="fa-regular fa-calendar" aria-hidden="true" />{trek?.days ? `${trek.days} days` : region.days}</li>
                       <li><i className="fa-solid fa-signal" aria-hidden="true" />{trek?.difficulty || region.difficulty}</li>
                     </ul>
-                    <Link to={trek ? `/trekking/${trek.slug}` : '/trekking'} className="region-link">
+                    <Link to={regionUrl} className="region-link">
                       Explore Region <i className="fa-solid fa-arrow-right" aria-hidden="true" />
                     </Link>
                   </div>

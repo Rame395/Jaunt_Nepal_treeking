@@ -7,7 +7,7 @@ const FALLBACK = ['annapurna.jpg', 'mustang.jpg', 'everest.jpg'];
 export default function ActivitiesPreview({ activities }) {
   if (!activities?.length) return null;
   return (
-    <section className="page-section">
+    <section className="page-section home-activities-section">
       <div className="container">
         <SectionHeading eyebrow="MORE WAYS TO EXPLORE" title="Popular Activities" to="/activities" link="All Activities" />
         <div className="row g-3">
