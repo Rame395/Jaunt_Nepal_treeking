@@ -71,7 +71,7 @@ class RegionController extends Controller
             'slug' => ['nullable', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:2000'],
             'content' => ['nullable', 'string', 'max:200000'],
-            'image' => ['nullable', 'image', 'max:4096'],
+            'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,tif,tiff,svg,ico,svgz,avif,heic,heif', 'max:4096'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
 

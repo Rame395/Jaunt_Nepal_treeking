@@ -16,8 +16,11 @@
     }
     $nextSeoIndex = $seoRoutes ? max(array_keys($seoRoutes)) + 1 : 0;
     $activeSettingsTab = 'brand';
-    if ($errors->hasAny(['brand_color', 'brand_dark_color', 'brand_deep_color', 'accent_color', 'accent_dark_color', 'font_family'])) $activeSettingsTab = 'theme';
     $errorKeys = collect($errors->keys());
+    $themeGroups = \App\Models\SiteSetting::themeFields();
+    $themeValues = $settings['theme'] ?? [];
+    $homeSections = old('home_sections', $settings['home_sections'] ?? []);
+    if ($errorKeys->contains(fn ($key) => str_starts_with($key, 'theme.'))) $activeSettingsTab = 'theme';
     if ($errors->has('social_links') || $errorKeys->contains(fn ($key) => str_starts_with($key, 'social_links.'))) $activeSettingsTab = 'social';
     if ($errors->hasAny(['footer_about', 'footer_copyright', 'footer_columns']) || $errorKeys->contains(fn ($key) => str_starts_with($key, 'footer_columns.'))) $activeSettingsTab = 'footer';
     if ($errors->hasAny(['seo_title', 'seo_description', 'seo_routes']) || $errorKeys->contains(fn ($key) => str_starts_with($key, 'seo_routes.'))) $activeSettingsTab = 'seo';
@@ -25,8 +28,34 @@
 
 @push('head')
 <style>
-    .settings-hero { padding: 24px; border-radius: 16px; color: #fff; background: linear-gradient(120deg, #082f61, #0b579d); }
-    .settings-hero p { color: #d7e5f6; }
+    .settings-hero { padding: 24px; border-radius: 16px; color: #fff; background: linear-gradient(120deg, var(--brand), var(--brand-dark)); }
+    .settings-hero p { color: rgb(255 255 255 / 80%); }
+    .theme-group { margin-bottom: 22px; }
+    .theme-group h3 { margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .theme-color { display: flex; align-items: center; gap: 8px; padding: 4px 8px 4px 4px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+    .theme-color input[type=color] { width: 40px; height: 36px; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; }
+    .theme-color input[type=text] { width: 100%; min-width: 0; border: 0; outline: 0; font-family: ui-monospace, monospace; font-size: .85rem; text-transform: lowercase; background: transparent; }
+    .theme-preview { position: sticky; top: 76px; z-index: 4; overflow: hidden; margin-bottom: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--p-page_bg, #fff); box-shadow: 0 10px 28px rgb(0 0 0 / 8%); }
+    .theme-preview .pv-nav { display: flex; align-items: center; gap: 18px; padding: 10px 16px; font-size: .82rem; font-weight: 600; background: var(--p-nav_bg); color: var(--p-nav_text); }
+    .theme-preview .pv-nav b { margin-right: auto; }
+    .theme-preview .pv-active { color: var(--p-nav_active); border-bottom: 2px solid var(--p-nav_active); }
+    .theme-preview .pv-hover { color: var(--p-nav_hover); }
+    .theme-preview .pv-body { padding: 14px 16px; }
+    .theme-preview .pv-title { margin: 0 0 4px; color: var(--p-title); font-size: 1.2rem; font-weight: 700; }
+    .theme-preview .pv-title span { color: var(--p-title_hover); font-size: .8rem; font-weight: 600; }
+    .theme-preview p { margin: 0 0 10px; color: var(--p-text); font-size: .85rem; }
+    .theme-preview p small { color: var(--p-muted); }
+    .theme-preview .pv-btn { display: inline-block; margin-right: 6px; padding: 7px 16px; border-radius: 999px; font-size: .8rem; font-weight: 600; color: var(--p-button_text); background: var(--p-button_bg); }
+    .theme-preview .pv-btn.alt { color: var(--p-button_alt_text); background: var(--p-button_alt_bg); }
+    .theme-preview .pv-btn.hov { color: var(--p-button_hover_text); background: var(--p-button_hover_bg); }
+    .theme-preview .pv-arrow { display: inline-grid; width: 30px; height: 30px; place-items: center; border-radius: 50%; color: var(--p-arrow); background: var(--p-arrow_bg); vertical-align: middle; }
+    .theme-preview .pv-arrow.hov { color: var(--p-arrow_hover); background: var(--p-arrow_hover_bg); }
+    .theme-preview .pv-foot { display: flex; gap: 22px; padding: 10px 16px; font-size: .78rem; color: var(--p-footer_text); background: var(--p-footer_bg); }
+    .theme-preview .pv-foot b { color: var(--p-footer_heading); }
+    .theme-preview .pv-foot .hv { color: var(--p-footer_hover); }
+    .section-order-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .section-order-row + .section-order-row { margin-top: 8px; }
+    .section-order-row .num { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 50%; color: var(--brand); background: var(--brand-soft, #eef2df); font-size: .78rem; font-weight: 700; }
     .settings-section { scroll-margin-top: 90px; }
     .settings-section .panel-head { background: #fbfcfe; }
     .settings-section .section-icon { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 10px; color: var(--brand); background: #eaf1fa; }
@@ -56,6 +85,7 @@
     <ul class="nav nav-pills settings-tabs mb-3" role="tablist">
         <li class="nav-item"><button class="nav-link {{ $activeSettingsTab === 'brand' ? 'active' : '' }}" id="brand-tab" data-bs-toggle="pill" data-bs-target="#brand-pane" type="button" role="tab"><i class="fa-solid fa-id-card me-2"></i>Brand</button></li>
         <li class="nav-item"><button class="nav-link {{ $activeSettingsTab === 'theme' ? 'active' : '' }}" id="theme-tab" data-bs-toggle="pill" data-bs-target="#theme-pane" type="button" role="tab"><i class="fa-solid fa-palette me-2"></i>Theme</button></li>
+        <li class="nav-item"><button class="nav-link {{ $activeSettingsTab === 'layout' ? 'active' : '' }}" id="layout-tab" data-bs-toggle="pill" data-bs-target="#layout-pane" type="button" role="tab"><i class="fa-solid fa-table-columns me-2"></i>Home layout</button></li>
         <li class="nav-item"><button class="nav-link {{ $activeSettingsTab === 'social' ? 'active' : '' }}" id="social-tab" data-bs-toggle="pill" data-bs-target="#social-pane" type="button" role="tab"><i class="fa-solid fa-share-nodes me-2"></i>Social</button></li>
         <li class="nav-item"><button class="nav-link {{ $activeSettingsTab === 'footer' ? 'active' : '' }}" id="footer-tab" data-bs-toggle="pill" data-bs-target="#footer-pane" type="button" role="tab"><i class="fa-solid fa-shoe-prints me-2"></i>Footer</button></li>
         <li class="nav-item"><button class="nav-link {{ $activeSettingsTab === 'seo' ? 'active' : '' }}" id="seo-tab" data-bs-toggle="pill" data-bs-target="#seo-pane" type="button" role="tab"><i class="fa-solid fa-magnifying-glass me-2"></i>SEO</button></li>
@@ -82,17 +112,74 @@
 
     <div class="tab-pane fade {{ $activeSettingsTab === 'theme' ? 'show active' : '' }}" id="theme-pane" role="tabpanel" aria-labelledby="theme-tab">
     <section class="panel settings-section mb-3" id="theme">
-        <div class="panel-head"><span class="section-icon"><i class="fa-solid fa-palette"></i></span><h2 class="me-auto mb-0">Website theme</h2></div>
-        <div class="panel-body"><div class="row g-3">
-            <x-admin.field name="brand_color" label="Primary brand" type="color" :value="$settings['theme']['brand'] ?? '#013b84'" col="col-sm-6 col-lg-3" />
-            <x-admin.field name="brand_dark_color" label="Dark brand" type="color" :value="$settings['theme']['brand_dark'] ?? '#012a5e'" col="col-sm-6 col-lg-3" />
-            <x-admin.field name="brand_deep_color" label="Deep brand" type="color" :value="$settings['theme']['brand_deep'] ?? '#021d42'" col="col-sm-6 col-lg-3" />
-            <x-admin.field name="accent_color" label="Accent" type="color" :value="$settings['theme']['accent'] ?? '#f5b432'" col="col-sm-6 col-lg-3" />
-            <x-admin.field name="accent_dark_color" label="Dark accent" type="color" :value="$settings['theme']['accent_dark'] ?? '#d99412'" col="col-sm-6 col-lg-3" />
-            <x-admin.field name="font_family" label="Website font" type="select" :value="$settings['theme']['font'] ?? 'Poppins'" :options="['Poppins' => 'Poppins', 'Inter' => 'Inter', 'Roboto' => 'Roboto', 'Open Sans' => 'Open Sans']" col="col-sm-6 col-lg-3" />
-        </div></div>
-    </section>
+        <div class="panel-head"><span class="section-icon"><i class="fa-solid fa-palette"></i></span><h2 class="me-auto mb-0">Website theme</h2>
+            <label class="form-check form-switch mb-0 small text-danger"><input class="form-check-input" type="checkbox" name="reset_theme" value="1"> Reset everything to the default theme on save</label></div>
+        <div class="panel-body">
+            <div class="theme-preview" id="theme-preview" aria-label="Live preview">
+                <div class="pv-nav"><b>{{ $settings['site_name'] }}</b><span class="pv-active">Active</span><span>Menu link</span><span class="pv-hover">Hovered</span></div>
+                <div class="pv-body">
+                    <h4 class="pv-title">Section title <span>· title on hover</span></h4>
+                    <p>Body text looks like this. <small>Muted caption text.</small></p>
+                    <span class="pv-btn">Primary</span><span class="pv-btn hov">Hover</span><span class="pv-btn alt">Gold</span>
+                    <span class="pv-arrow ms-2"><i class="fa-solid fa-arrow-right"></i></span><span class="pv-arrow hov"><i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+                <div class="pv-foot"><b>Footer</b><span>Footer text</span><span class="hv">Link hover</span></div>
+            </div>
 
+            @foreach ($themeGroups as $groupName => $fields)
+                <div class="theme-group">
+                    <h3>{{ $groupName }}</h3>
+                    <div class="row g-3">
+                        @foreach ($fields as $key => $field)
+                            @php $current = old("theme.{$key}", $themeValues[$key] ?? $field[2]); @endphp
+                            <div class="col-sm-6 col-lg-3">
+                                <label class="form-label" for="theme-{{ $key }}">{{ $field[0] }}</label>
+                                @if ($field[1] === 'color')
+                                    <div class="theme-color">
+                                        <input type="color" id="theme-{{ $key }}" name="theme[{{ $key }}]" value="{{ $current }}" data-theme-key="{{ $key }}">
+                                        <input type="text" value="{{ $current }}" maxlength="7" aria-label="{{ $field[0] }} hex code" data-theme-hex="{{ $key }}">
+                                    </div>
+                                @else
+                                    <select class="form-select" id="theme-{{ $key }}" name="theme[{{ $key }}]">
+                                        @foreach ($field[4] as $optValue => $optLabel)
+                                            <option value="{{ $optValue }}" @selected((string) $current === (string) $optValue)>{{ $optLabel }}</option>
+                                        @endforeach
+                                    </select>
+                                @endif
+                                @error("theme.{$key}")<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+                                <div class="settings-help mt-1">{{ $field[3] }}</div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </section>
+    </div>
+
+    <div class="tab-pane fade {{ $activeSettingsTab === 'layout' ? 'show active' : '' }}" id="layout-pane" role="tabpanel" aria-labelledby="layout-tab">
+    <section class="panel settings-section mb-3" id="layout">
+        <div class="panel-head"><span class="section-icon"><i class="fa-solid fa-table-columns"></i></span><h2 class="me-auto mb-0">Home page layout</h2><span class="settings-help">Turn sections on or off and change their order</span></div>
+        <div class="panel-body">
+            <div id="home-sections">
+                @foreach ($homeSections as $index => $section)
+                    @php $enabled = (bool) ($section['enabled'] ?? true); @endphp
+                    <div class="section-order-row">
+                        <span class="num">{{ $loop->iteration }}</span>
+                        <input type="hidden" name="home_sections[{{ $index }}][key]" value="{{ $section['key'] }}">
+                        <input type="hidden" name="home_sections[{{ $index }}][enabled]" value="0">
+                        <div class="form-check form-switch mb-0 me-auto">
+                            <input class="form-check-input" type="checkbox" role="switch" id="sec-{{ $section['key'] }}" name="home_sections[{{ $index }}][enabled]" value="1" @checked($enabled)>
+                            <label class="form-check-label fw-semibold" for="sec-{{ $section['key'] }}">{{ \App\Models\SiteSetting::homeSectionCatalog()[$section['key']] ?? $section['key'] }}</label>
+                        </div>
+                        <button class="btn btn-sm btn-light" type="button" data-move="-1" title="Move up"><i class="fa-solid fa-arrow-up"></i></button>
+                        <button class="btn btn-sm btn-light" type="button" data-move="1" title="Move down"><i class="fa-solid fa-arrow-down"></i></button>
+                    </div>
+                @endforeach
+            </div>
+            <p class="settings-help mt-3 mb-0">Sections that have no content yet (for example no testimonials) stay hidden automatically. Save to publish the new order.</p>
+        </div>
+    </section>
     </div>
 
     <div class="tab-pane fade {{ $activeSettingsTab === 'social' ? 'show active' : '' }}" id="social-pane" role="tabpanel" aria-labelledby="social-tab">
@@ -222,6 +309,48 @@
     </div>
 </template>
 <script>
+    (function () {
+        const preview = document.getElementById('theme-preview');
+        const apply = (key, value) => preview && preview.style.setProperty('--p-' + key, value);
+        const adminVars = {
+            brand: '--brand',
+            brand_dark: '--brand-dark',
+            brand_deep: '--brand-deep',
+            accent: '--accent',
+            accent_dark: '--accent-dark'
+        };
+        const applyAdminTheme = (key, value) => {
+            if (adminVars[key]) document.documentElement.style.setProperty(adminVars[key], value);
+        };
+        document.querySelectorAll('[data-theme-key]').forEach((input) => {
+            const key = input.dataset.themeKey;
+            const hex = document.querySelector('[data-theme-hex="' + key + '"]');
+            apply(key, input.value);
+            applyAdminTheme(key, input.value);
+            input.addEventListener('input', () => { apply(key, input.value); applyAdminTheme(key, input.value); if (hex) hex.value = input.value; });
+            hex?.addEventListener('input', () => {
+                if (/^#[0-9a-fA-F]{6}$/.test(hex.value)) { input.value = hex.value; apply(key, hex.value); applyAdminTheme(key, hex.value); }
+            });
+        });
+        const list = document.getElementById('home-sections');
+        const renumber = () => {
+            [...list.children].forEach((row, i) => {
+                row.querySelector('.num').textContent = i + 1;
+                row.querySelectorAll('input[name^="home_sections["]').forEach((el) => {
+                    el.name = el.name.replace(/home_sections\[\d+\]/, 'home_sections[' + i + ']');
+                });
+            });
+        };
+        list?.addEventListener('click', (event) => {
+            const btn = event.target.closest('[data-move]');
+            if (!btn) return;
+            const row = btn.closest('.section-order-row');
+            const dir = Number(btn.dataset.move);
+            if (dir < 0 && row.previousElementSibling) row.parentNode.insertBefore(row, row.previousElementSibling);
+            if (dir > 0 && row.nextElementSibling) row.parentNode.insertBefore(row.nextElementSibling, row);
+            renumber();
+        });
+    })();
     document.addEventListener('click', (event) => {
         const addButton = event.target.closest('[data-add-template]');
         if (addButton) {

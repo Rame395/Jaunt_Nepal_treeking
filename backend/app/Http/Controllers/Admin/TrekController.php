@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\Concerns\HandlesForms;
 use App\Http\Controllers\Admin\Concerns\ProvidesSeoFields;
 use App\Http\Controllers\Admin\Concerns\SanitizesRichText;
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Region;
 use App\Models\Trek;
 use Illuminate\Support\Collection;
@@ -36,6 +37,7 @@ class TrekController extends Controller
                 'is_active' => true,
             ]),
             'regions' => $this->regionOptions(),
+            'categories' => $this->categoryOptions(),
         ]);
     }
 
@@ -54,6 +56,7 @@ class TrekController extends Controller
         return view('admin.treks.form', [
             'trek' => $trek,
             'regions' => $this->regionOptions(),
+            'categories' => $this->categoryOptions(),
         ]);
     }
 
@@ -90,6 +93,7 @@ class TrekController extends Controller
             'slug' => ['nullable', 'string', 'max:255'],
             'destination' => ['required', 'in:nepal,bhutan,tibet'],
             'region_id' => ['required', 'integer', 'exists:regions,id'],
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'days' => ['required', 'integer', 'min:1', 'max:60'],
             'altitude' => ['nullable', 'integer', 'min:0', 'max:9000'],
             'difficulty' => ['required', 'string', 'max:50'],
@@ -145,14 +149,14 @@ class TrekController extends Controller
             'detail_gear_groups.*.icon' => ['nullable', 'string', 'max:80'],
             'detail_gear_groups.*.items' => ['nullable', 'string', 'max:5000'],
             'gallery_new' => ['nullable', 'array', 'max:12'],
-            'gallery_new.*' => ['image', 'max:4096'],
+            'gallery_new.*' => ['file', 'mimes:jpg,jpeg,png,webp,gif,bmp,tif,tiff,svg,ico,svgz,avif,heic,heif', 'max:4096'],
             'gallery_remove' => ['nullable', 'array'],
             'gallery_remove.*' => ['string', 'max:2048'],
-            'route_map_upload' => ['nullable', 'image', 'max:4096'],
+            'route_map_upload' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,tif,tiff,svg,ico,svgz,avif,heic,heif', 'max:4096'],
             'remove_route_map_upload' => ['nullable', 'boolean'],
             'gear_pdf_upload' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
             'remove_gear_pdf_upload' => ['nullable', 'boolean'],
-            'image' => ['nullable', 'image', 'max:4096'],
+            'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,tif,tiff,svg,ico,svgz,avif,heic,heif', 'max:4096'],
             ...$this->seoRules(),
         ]);
 
@@ -458,5 +462,13 @@ class TrekController extends Controller
             ->orderBy('name')
             ->pluck('name', 'id')
             ->prepend('Select a region', '');
+    }
+
+    private function categoryOptions(): Collection
+    {
+        return Category::query()
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->pluck('name', 'id');
     }
 }

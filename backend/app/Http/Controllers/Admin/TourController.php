@@ -62,7 +62,7 @@ class TourController extends Controller
             'place' => ['required', 'string', 'max:100'],
             'price' => ['required', 'numeric', 'min:0'],
             'description' => ['nullable', 'string', 'max:100000'],
-            'image' => ['nullable', 'image', 'max:4096'],
+            'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,tif,tiff,svg,ico,svgz,avif,heic,heif', 'max:4096'],
             ...$this->seoRules(),
         ]);
         $data['slug'] = $this->uniqueSlug(Tour::class, $data['name'], $tour->id);

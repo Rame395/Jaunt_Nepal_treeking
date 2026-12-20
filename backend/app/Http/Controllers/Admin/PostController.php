@@ -61,7 +61,7 @@ class PostController extends Controller
             'excerpt' => ['nullable', 'string', 'max:500'],
             'body' => ['nullable', 'string'],
             'published_at' => ['nullable', 'date'],
-            'image' => ['nullable', 'image', 'max:4096'],
+            'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,tif,tiff,svg,ico,svgz,avif,heic,heif', 'max:4096'],
             ...$this->seoRules(),
         ]);
         $data['slug'] = $this->uniqueSlug(Post::class, $data['title'], $post->id);

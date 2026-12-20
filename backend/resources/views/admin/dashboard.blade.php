@@ -18,7 +18,7 @@
 @php
     $cards = [
         ['Confirmed revenue', '$'.number_format($stats['revenue']), 'fa-sack-dollar', '#e3f5e9', '#1d6b3a'],
-        ['Total bookings', $stats['bookings'], 'fa-calendar-check', '#e3edfa', '#0b3f80'],
+        ['Total bookings', $stats['bookings'], 'fa-calendar-check', '#eef2df', '#243010'],
         ['Pending bookings', $stats['pending'], 'fa-hourglass-half', '#fff4d6', '#8a5a00'],
         ['Registered travelers', $stats['users'], 'fa-users', '#f1e8fb', '#5b2a8c'],
     ];
@@ -129,7 +129,7 @@
         type: 'bar',
         data: {
             labels: @json($chart->pluck('label')),
-            datasets: [{ label: 'Bookings', data: @json($chart->pluck('count')), backgroundColor: '#0b3f80', borderRadius: 6, maxBarThickness: 42 }]
+            datasets: [{ label: 'Bookings', data: @json($chart->pluck('count')), backgroundColor: '#243010', borderRadius: 6, maxBarThickness: 42 }]
         },
         options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } }
     });

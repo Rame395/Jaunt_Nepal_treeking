@@ -43,17 +43,17 @@ export default function Activities() {
                 {list.filter((a) => !cat || a.category === cat).map((a, i) => (
                   <div className="col-md-6 col-xl-4" key={a.slug} id={a.slug}>
                     <article className="act-card h-100">
-                      <div className="act-card-media">
+                      <Link to={`/activities/${a.slug}`} className="act-card-media d-block">
                         <img src={imageSrc(a, FALLBACK[i % 3])} alt={a.name} loading="lazy" />
                         <span className="act-card-icon"><i className={`fa-solid ${a.icon || 'fa-person-hiking'}`} /></span>
                         <span className="package-price">From {money(a.price)}</span>
-                      </div>
+                      </Link>
                       <div className="act-card-body">
                         {a.meta && <span className="act-card-meta"><i className="fa-regular fa-clock" />{a.meta}</span>}
-                        <h3>{a.name}</h3>
+                        <h3><Link to={`/activities/${a.slug}`} className="text-decoration-none text-reset">{a.name}</Link></h3>
                         <RichText html={a.text} />
                         <div className="act-card-actions">
-                          <Link to="/customize-trip" state={{ activity: a.name }} className="btn btn-brand btn-sm">Enquire now</Link>
+                          <Link to={`/activities/${a.slug}`} className="btn btn-brand btn-sm">View details</Link>
                           <a href={waLink(`Hi, I'm interested in ${a.name}.`)} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm"><i className="fa-brands fa-whatsapp me-1" />WhatsApp</a>
                         </div>
                       </div>

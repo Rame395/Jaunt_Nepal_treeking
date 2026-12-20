@@ -1,9 +1,13 @@
 <?php
 
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\PublicStorageController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/admin');
+Route::get('/storage/{path}', [PublicStorageController::class, 'show'])
+    ->where('path', '.*')
+    ->name('storage.public');
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {
@@ -21,6 +25,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/content-images', [Admin\ContentImageController::class, 'store'])->name('content-images.store');
 
         // Website content
+        Route::resource('hero-slides', Admin\HeroSlideController::class)->except('show');
+        Route::resource('associations', Admin\AssociationController::class)->except('show');
+        Route::resource('categories', Admin\CategoryController::class)->except('show');
         Route::resource('treks', Admin\TrekController::class)->except('show');
         Route::resource('regions', Admin\RegionController::class)->except('show');
         Route::resource('tours', Admin\TourController::class)->except('show');

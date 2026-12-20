@@ -50,14 +50,13 @@ class SiteSettingController extends Controller
             'seo_routes.*.description' => ['nullable', 'string', 'max:320'],
             'seo_title' => ['nullable', 'string', 'max:255'],
             'seo_description' => ['nullable', 'string', 'max:320'],
-            'brand_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
-            'brand_dark_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
-            'brand_deep_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
-            'accent_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
-            'accent_dark_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
-            'font_family' => ['required', 'in:Poppins,Inter,Roboto,Open Sans'],
-            'logo' => ['nullable', 'image', 'max:4096'],
-            'favicon' => ['nullable', 'image', 'max:1024'],
+            'theme' => ['nullable', 'array'],
+            'home_sections' => ['nullable', 'array'],
+            'home_sections.*' => ['array'],
+            'home_sections.*.key' => ['nullable', 'string', 'max:40'],
+            'home_sections.*.enabled' => ['nullable', 'boolean'],
+            'logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,tif,tiff,svg,ico,svgz,avif,heic,heif', 'max:4096'],
+            'favicon' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,tif,tiff,svg,ico,svgz,avif,heic,heif', 'max:4096'],
             'remove_logo' => ['nullable', 'boolean'],
             'remove_favicon' => ['nullable', 'boolean'],
         ]);
@@ -78,14 +77,10 @@ class SiteSettingController extends Controller
         $settings['social_links'] = $this->socialLinks($data['social_links'] ?? []);
         $settings['footer_columns'] = $this->footerColumns($data['footer_columns'] ?? []);
         $settings['seo']['routes'] = $this->seoRoutes($data['seo_routes'] ?? []);
-        $settings['theme'] = array_replace($settings['theme'] ?? [], [
-            'brand' => $data['brand_color'],
-            'brand_dark' => $data['brand_dark_color'],
-            'brand_deep' => $data['brand_deep_color'],
-            'accent' => $data['accent_color'],
-            'accent_dark' => $data['accent_dark_color'],
-            'font' => $data['font_family'],
-        ]);
+        $settings['theme'] = $request->boolean('reset_theme')
+            ? SiteSetting::themeDefaults()
+            : array_replace(SiteSetting::mergeTheme($settings['theme'] ?? []), $this->themeValues($request->input('theme', [])));
+        $settings['home_sections'] = $this->homeSections($data['home_sections'] ?? []);
 
         $settings['seo'] = [
             'title' => $data['seo_title'] ?? '',
@@ -115,6 +110,41 @@ class SiteSettingController extends Controller
         $record->save();
 
         return redirect()->route('admin.settings.edit')->with('success', 'Site settings updated.');
+    }
+
+    /** Only known theme keys, each checked against its own type (colour or allowed option). */
+    private function themeValues(array $input): array
+    {
+        $values = [];
+        $errors = [];
+        foreach (SiteSetting::themeFields() as $fields) {
+            foreach ($fields as $key => $field) {
+                if (!array_key_exists($key, $input)) {
+                    continue;
+                }
+                $value = trim((string) $input[$key]);
+                $valid = $field[1] === 'color'
+                    ? (bool) preg_match('/^#[0-9a-fA-F]{6}$/', $value)
+                    : array_key_exists($value, $field[4] ?? []);
+                if (!$valid) {
+                    $errors["theme.{$key}"] = "Choose a valid value for {$field[0]}.";
+                    continue;
+                }
+                $values[$key] = $field[1] === 'color' ? strtolower($value) : $value;
+            }
+        }
+        if ($errors) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        return $values;
+    }
+
+    private function homeSections(array $rows): array
+    {
+        $rows = array_map(fn ($row) => ['key' => $row['key'] ?? null, 'enabled' => (bool) ($row['enabled'] ?? false)], $rows);
+
+        return SiteSetting::normalizeHomeSections($rows);
     }
 
     private function socialLinks(array $links): array

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import PageHero from '../components/PageHero.jsx';
 import RichText from '../components/RichText.jsx';
@@ -29,10 +29,14 @@ export default function Trekking() {
   const treks = useApi('/treks' + (query ? `?${query}` : ''));
 
   // Instant client-side refinements
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(params.get('q') || '');
   const region = params.get('region') || '';
   const [level, setLevel] = useState('');
   const [sort, setSort] = useState('popular');
+
+  useEffect(() => {
+    setQ(params.get('q') || '');
+  }, [params]);
 
   const setParam = (key, value) => {
     const next = new URLSearchParams(params);
@@ -89,7 +93,17 @@ export default function Trekking() {
           <div className="filter-bar">
             <label className="filter-search">
               <i className="fa-solid fa-magnifying-glass" />
-              <input type="search" placeholder="Search treks, e.g. Everest, Mardi…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search treks" />
+              <input
+                type="search"
+                placeholder="Search treks, e.g. Everest, Mardi…"
+                value={q}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setQ(value);
+                  setParam('q', value);
+                }}
+                aria-label="Search treks"
+              />
             </label>
             <select className="form-select" value={duration} onChange={(e) => setParam('duration', e.target.value)} aria-label="Duration">
               {DURATIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}

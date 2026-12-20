@@ -10,8 +10,12 @@ import InfoPage from './pages/InfoPage.jsx';
 import Destinations from './pages/Destinations.jsx';
 import Trekking from './pages/Trekking.jsx';
 import TrekDetail from './pages/TrekDetail.jsx';
+import CategoryDetail from './pages/CategoryDetail.jsx';
+import RegionDetail from './pages/RegionDetail.jsx';
+import Search from './pages/Search.jsx';
 import Tours from './pages/Tours.jsx';
 import Activities from './pages/Activities.jsx';
+import ActivityDetail from './pages/ActivityDetail.jsx';
 import Guides from './pages/Guides.jsx';
 import Blog from './pages/Blog.jsx';
 import Contact from './pages/Contact.jsx';
@@ -38,8 +42,12 @@ export default function App() {
           <Route path="/destinations" element={<Destinations />} />
           <Route path="/trekking" element={<Trekking />} />
           <Route path="/trekking/:slug" element={<TrekDetail />} />
+          <Route path="/categories/:slug" element={<CategoryDetail />} />
+          <Route path="/regions/:slug" element={<RegionDetail />} />
+          <Route path="/search" element={<Search />} />
           <Route path="/tours" element={<Tours />} />
           <Route path="/activities" element={<Activities />} />
+          <Route path="/activities/:slug" element={<ActivityDetail />} />
           <Route path="/guides" element={<Guides />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogPost />} />

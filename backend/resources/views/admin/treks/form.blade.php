@@ -79,7 +79,7 @@
     .trek-gallery-item { position: relative; margin: 0; cursor: pointer; }
     .trek-gallery-item img { width: 100%; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 10px; object-fit: cover; }
     .trek-gallery-item input { position: absolute; top: 6px; left: 6px; z-index: 1; }
-    .trek-gallery-item input:checked ~ img { opacity: .35; outline: 3px solid #dc3545; }
+    .trek-gallery-item input:checked ~ img { opacity: .35; outline: 3px solid #c6a15b; }
     .trek-gallery-item span { display: block; margin-top: 3px; color: var(--muted); font-size: .72rem; text-align: center; }
     @media (max-width: 575.98px) { .trek-form-tabs .nav-link { padding: 9px 12px; } .trek-tab-pane { padding-top: 18px; } }
 </style>
@@ -114,6 +114,18 @@
                         @error('region_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         <div class="form-text">The selected region groups this trek in the website navigation.</div>
                         <a class="small" href="{{ route('admin.regions.index') }}">Manage regions</a>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="f-category_id">Adventure category</label>
+                        <select id="f-category_id" name="category_id" class="form-select @error('category_id') is-invalid @enderror">
+                            <option value="">Uncategorized</option>
+                            @foreach ($categories as $categoryId => $categoryName)
+                                <option value="{{ $categoryId }}" @selected((string) old('category_id', $trek->category_id) === (string) $categoryId)>{{ $categoryName }}</option>
+                            @endforeach
+                        </select>
+                        @error('category_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <div class="form-text">Shows this trek on the matching category page.</div>
+                        <a class="small" href="{{ route('admin.categories.index') }}">Manage categories</a>
                     </div>
                     <x-admin.field name="detail_mountain_range" label="Mountain range" :value="old('detail_mountain_range', $details['mountain_range'] ?? '')" col="col-md-4" placeholder="e.g. Khumbu Himalaya" help="Leave empty to use the region name." />
                     <x-admin.field name="difficulty" label="Difficulty" type="select" :value="$trek->difficulty" :options="array_combine(\App\Models\Trek::DIFFICULTIES, \App\Models\Trek::DIFFICULTIES)" col="col-md-4" />
@@ -264,7 +276,7 @@
                                 <div class="text-danger small">{{ implode(' ', $messages) }}</div>
                             @endif
                         @endforeach
-                        <div class="form-text">Upload up to 12 trek photographs, JPG or PNG, maximum 4 MB each.</div>
+                        <div class="form-text">Upload up to 12 trek photographs in any common image format, maximum 4 MB each.</div>
                         <x-admin.field name="detail_gallery" label="Or add image paths / HTTPS URLs (one per line)" type="textarea" rows="3" :value="old('detail_gallery', '')" help="Only add paths or URLs not already listed above." />
                     </div>
                 </div>

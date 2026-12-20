@@ -13,7 +13,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
     @include('admin.partials.styles')
     <style>
-        body { display: grid; min-height: 100vh; place-items: center; background: linear-gradient(135deg, #082f61, #0b3f80 60%, #1a5aa8); }
+        body { display: grid; min-height: 100vh; place-items: center; background: linear-gradient(135deg, var(--brand-deep), var(--brand) 70%, var(--brand-dark)); }
         .login-card { width: min(420px, 92vw); padding: 34px; border-radius: 18px; background: #fff; box-shadow: 0 24px 60px rgb(0 0 0 / 25%); }
         .login-logo { display: block; width: 120px; height: 120px; margin: 0 auto 1rem; object-fit: contain; }
     </style>

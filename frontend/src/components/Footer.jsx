@@ -1,16 +1,24 @@
 import { Link } from 'react-router-dom';
 import { LOGO, SITE, waLink } from '../config.js';
 import RichText from './RichText.jsx';
+import { socialIconClass } from './Topbar.jsx';
 import { useSiteSettings } from '../context/SiteSettingsContext.jsx';
 
 export default function Footer() {
   const settings = useSiteSettings();
   const columns = settings.footer_columns || [];
+  const socials = (settings.social_links || []).filter((item) => item?.url && /^https:\/\//i.test(item.url));
+  const footerSocials = socials.some((item) => String(item.label || '').toLowerCase() === 'whatsapp')
+    ? socials
+    : [...socials, { label: 'WhatsApp', url: waLink() }];
   const internalLink = (url) => String(url || '').startsWith('/');
 
   return (
     <footer className="ft">
-      <img className="ft-hills" src="/images/footer-scenery.svg" alt="" aria-hidden="true" />
+      <div className="ft-scenery" aria-hidden="true">
+        <img className="ft-hills" src="/images/footer-scenery.svg" alt="" />
+        <span className="ft-hills-color" />
+      </div>
 
       <div className="ft-body">
         <div className="container">
@@ -35,6 +43,15 @@ export default function Footer() {
                     ? <Link key={`${item.label}-${linkIndex}`} to={item.url}>{item.label}</Link>
                     : <a key={`${item.label}-${linkIndex}`} href={item.url} target="_blank" rel="noopener noreferrer">{item.label}</a>
                 ))}
+                {index === columns.length - 1 && !!footerSocials.length && (
+                  <div className="ft-social" role="group" aria-label="Follow us">
+                    {footerSocials.map((item, socialIndex) => (
+                      <a key={`${item.label}-${socialIndex}`} href={item.url} aria-label={item.label} title={item.label} data-social={String(item.label || '').toLowerCase()} target="_blank" rel="noopener noreferrer">
+                        <i className={socialIconClass(item.label)} aria-hidden="true" />
+                      </a>
+                    ))}
+                  </div>
+                )}
               </nav>
             ))}
           </div>

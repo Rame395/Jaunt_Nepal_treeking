@@ -15,7 +15,7 @@ class Trek extends Model
     public const DIFFICULTIES = ['Easy', 'Easy–Moderate', 'Moderate', 'Challenging', 'Strenuous'];
 
     protected $fillable = [
-        'slug', 'name', 'destination', 'region', 'region_id', 'days', 'altitude', 'difficulty', 'season', 'price',
+        'slug', 'name', 'destination', 'region', 'region_id', 'category_id', 'days', 'altitude', 'difficulty', 'season', 'price',
         'image', 'summary', 'description', 'itinerary', 'includes', 'excludes', 'details', 'meta_title', 'meta_description', 'is_featured', 'is_active',
     ];
 
@@ -54,5 +54,10 @@ class Trek extends Model
     public function trekRegion(): BelongsTo
     {
         return $this->belongsTo(Region::class, 'region_id');
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
     }
 }

@@ -38,7 +38,7 @@ class ProfileController extends Controller
 
     public function avatar(Request $request): JsonResponse
     {
-        $request->validate(['avatar' => ['required', 'image', 'max:2048']]);
+        $request->validate(['avatar' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,tif,tiff,svg,ico,svgz,avif,heic,heif', 'max:4096']]);
 
         $user = $request->user();
         User::deleteUploadedImage($user->avatar);

@@ -29,6 +29,9 @@
             ['admin.users.index', 'fa-users', 'Users', null],
         ]],
         ['Website content', [
+            ['admin.hero-slides.index', 'fa-images', 'Hero section', null],
+            ['admin.associations.index', 'fa-handshake', 'Associations', null],
+            ['admin.categories.index', 'fa-layer-group', 'Categories', null],
             ['admin.treks.index', 'fa-mountain', 'Treks', null],
             ['admin.regions.index', 'fa-map-location-dot', 'Regions', null],
             ['admin.tours.index', 'fa-map-location-dot', 'Tours', null],

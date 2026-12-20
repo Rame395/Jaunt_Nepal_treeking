@@ -3,8 +3,8 @@
 .rich-text > :first-child { margin-top: 0; }
 .rich-text > :last-child { margin-bottom: 0; }
 .rich-text p { margin: 0 0 1rem; }
-.rich-text h2 { margin: 1.8rem 0 .7rem; font-family: "Poppins", sans-serif; font-size: 1.5rem; font-weight: 700; }
-.rich-text h3 { margin: 1.4rem 0 .5rem; font-family: "Poppins", sans-serif; font-size: 1.2rem; font-weight: 700; }
+.rich-text h2 { margin: 1.8rem 0 .7rem; font-family: var(--site-font-display, "Poppins", sans-serif); font-size: 1.5rem; font-weight: 700; }
+.rich-text h3 { margin: 1.4rem 0 .5rem; font-family: var(--site-font-display, "Poppins", sans-serif); font-size: 1.2rem; font-weight: 700; }
 .rich-text a { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
 .rich-text ul, .rich-text ol { margin: 0 0 1rem; padding-left: 1.4rem; }
 .rich-text li { margin-bottom: .35rem; }

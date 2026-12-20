@@ -83,3 +83,11 @@ After logging in, the avatar in the navbar opens a menu → **My profile**. It h
 ## Deploying
 - Set `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, `FRONTEND_URL` and `CORS_ALLOWED_ORIGINS=https://your-site.com` in `backend/.env`
 - Build the frontend with `VITE_API_URL=https://api.your-site.com/api npm run build` and upload `frontend/dist`
+
+## Theme, layout and search (admin-controlled)
+
+**Admin → Site settings → Theme** now controls, with a live preview: brand colours, menu (background, text, *active* link, *hover*), titles (colour + hover), body text, buttons (normal / hover / gold), arrows, footer, fonts, one text size, title scale, section spacing, corner style and animation level. The admin panel itself uses the same colours.
+**Admin → Site settings → Home layout** turns home sections on/off and reorders them.
+After pulling these changes run nothing extra – no migration is needed (settings are stored in the existing `site_settings` JSON).
+
+New public pages/endpoints: `/regions/:slug` (region page, same layout as category pages), `/search?q=` (site-wide search page), `GET /api/search?q=`, `GET /api/regions`; `GET /api/regions/{slug}` now also returns the region's treks and categories.

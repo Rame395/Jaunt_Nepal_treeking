@@ -35,7 +35,14 @@ const REVEAL = [
   'main .contact-side-card',
   'main .inline-cta',
   'main .bp-author-box',
-  '.footer-main > *',
+  'main .rel-card',
+  'main .top-trek-card',
+  'main .trek-card',
+  'main .filter-bar',
+  'main .region-guide',
+  'main .sr-page-group',
+  'main .other-destination-card',
+  '.ft-grid > *',
 ].join(',');
 
 function useReveal() {

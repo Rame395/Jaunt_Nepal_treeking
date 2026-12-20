@@ -16,7 +16,7 @@
 
 @push('head')
 <style>
-    .menu-hero { position: relative; overflow: hidden; padding: 26px 28px; border-radius: 18px; color: #fff; background: radial-gradient(circle at 85% 15%, rgb(91 170 255 / 27%), transparent 32%), linear-gradient(120deg, #082f61, #0b579d); box-shadow: 0 16px 34px rgb(8 47 97 / 18%); }
+    .menu-hero { position: relative; overflow: hidden; padding: 26px 28px; border-radius: 18px; color: #fff; background: radial-gradient(circle at 85% 15%, rgb(198 161 91 / 22%), transparent 32%), linear-gradient(120deg, #243010, #243010); box-shadow: 0 16px 34px rgb(36 48 16 / 18%); }
     .menu-hero p { color: #d7e5f6; }
     .menu-hero-icon { display: grid; width: 52px; height: 52px; place-items: center; border: 1px solid rgb(255 255 255 / 28%); border-radius: 15px; color: #fff; background: rgb(255 255 255 / 12%); font-size: 1.25rem; }
     .menu-hero .btn-light { color: var(--brand); }
@@ -31,14 +31,14 @@
     .menu-card:hover { border-color: #bed1e8; box-shadow: 0 10px 24px rgb(15 23 42 / 8%); transform: translateY(-1px); }
     .menu-card-head { display: flex; align-items: center; gap: 12px; padding: 15px 18px; border-bottom: 1px solid #edf1f6; background: #fbfcfe; }
     .menu-order { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 11px; color: var(--brand); background: #eaf1fa; font-size: .78rem; font-weight: 800; }
-    .menu-kind-icon { display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; border-radius: 12px; color: #fff; background: linear-gradient(145deg, #0b579d, #082f61); }
+    .menu-kind-icon { display: grid; width: 38px; height: 38px; flex: 0 0 38px; place-items: center; border-radius: 12px; color: #fff; background: #243010; }
     .menu-card-title { min-width: 0; flex: 1; }
     .menu-card-title strong { display: block; overflow: hidden; color: var(--ink); font-size: .95rem; text-overflow: ellipsis; white-space: nowrap; }
     .menu-card-title span { color: var(--muted); font-size: .75rem; }
     .menu-actions { display: flex; gap: 4px; }
     .menu-actions .btn { width: 34px; height: 34px; padding: 0; border-color: #e8edf4; color: #52657a; background: #fff; }
     .menu-actions .btn:disabled { opacity: .35; }
-    .menu-actions .btn-danger-soft { color: #a63c46; }
+    .menu-actions .btn-danger-soft { color: #8a5a00; }
     .menu-card-body { padding: 18px; }
     .menu-field-label { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; color: #52657a; font-size: .76rem; font-weight: 700; }
     .menu-field-label i { color: #8ba0b7; }

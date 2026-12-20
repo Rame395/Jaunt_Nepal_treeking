@@ -62,7 +62,7 @@ class DestinationController extends Controller
             'text' => ['nullable', 'string', 'max:3000'],
             'highlights' => ['nullable', 'string'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
-            'image' => ['nullable', 'image', 'max:4096'],
+            'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,tif,tiff,svg,ico,svgz,avif,heic,heif', 'max:4096'],
             ...$this->seoRules(),
         ]);
         $data['slug'] = $this->uniqueSlug(Destination::class, $data['slug'] ?: $data['name'], $destination->id);

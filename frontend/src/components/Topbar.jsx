@@ -1,17 +1,19 @@
 import { SITE } from '../config.js';
 import { useSiteSettings } from '../context/SiteSettingsContext.jsx';
 
+export const socialIconClass = (label) => ({
+  facebook: 'fa-brands fa-facebook-f',
+  instagram: 'fa-brands fa-instagram',
+  tiktok: 'fa-brands fa-tiktok',
+  whatsapp: 'fa-brands fa-whatsapp',
+  youtube: 'fa-brands fa-youtube',
+  linkedin: 'fa-brands fa-linkedin-in',
+  x: 'fa-brands fa-x-twitter',
+}[String(label || '').toLowerCase()] || 'fa-solid fa-link');
+
 export default function Topbar() {
   const settings = useSiteSettings();
   const socials = (settings.social_links || []).filter((item) => item?.url && /^https:\/\//i.test(item.url));
-  const iconFor = (label) => ({
-    facebook: 'fa-brands fa-facebook-f',
-    instagram: 'fa-brands fa-instagram',
-    tiktok: 'fa-brands fa-tiktok',
-    youtube: 'fa-brands fa-youtube',
-    linkedin: 'fa-brands fa-linkedin-in',
-    x: 'fa-brands fa-x-twitter',
-  }[String(label || '').toLowerCase()] || 'fa-solid fa-link');
 
   return (
     <div className="topbar">
@@ -28,7 +30,7 @@ export default function Topbar() {
           </div>
           {!!socials.length && <div className="topbar-social d-flex align-items-center gap-3">
             <span className="d-none d-lg-inline">Follow Us:</span>
-            {socials.map((item, index) => <a key={`${item.label}-${index}`} href={item.url} aria-label={item.label} target="_blank" rel="noopener noreferrer"><i className={iconFor(item.label)} /></a>)}
+            {socials.map((item, index) => <a key={`${item.label}-${index}`} href={item.url} aria-label={item.label} target="_blank" rel="noopener noreferrer"><i className={socialIconClass(item.label)} /></a>)}
           </div>}
         </div>
       </div>

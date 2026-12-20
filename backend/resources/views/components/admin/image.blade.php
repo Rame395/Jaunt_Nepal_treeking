@@ -9,7 +9,7 @@
     <input id="f-{{ $name }}" type="file" name="{{ $name }}" accept="image/*" data-preview="preview-{{ $name }}"
            class="form-control @error($name) is-invalid @enderror">
     @error($name)<div class="invalid-feedback">{{ $message }}</div>@enderror
-    <div class="form-text">JPG or PNG, up to 4 MB.</div>
+    <div class="form-text">Any common image format, up to 4 MB.</div>
     @if ($url)
         <div class="form-check mt-1">
             <input class="form-check-input" type="checkbox" name="remove_{{ $name }}" value="1" id="rm-{{ $name }}">

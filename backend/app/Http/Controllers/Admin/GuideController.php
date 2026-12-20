@@ -63,7 +63,7 @@ class GuideController extends Controller
             'focus' => ['nullable', 'string', 'max:255'],
             'bio' => ['nullable', 'string', 'max:100000'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
-            'photo' => ['nullable', 'image', 'max:4096'],
+            'photo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,tif,tiff,svg,ico,svgz,avif,heic,heif', 'max:4096'],
             ...$this->seoRules(),
         ]);
         $data['sort_order'] ??= 0;

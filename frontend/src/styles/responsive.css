@@ -269,8 +269,41 @@
     }
 
     .about-layout {
-        grid-template-columns: 1fr;
-        gap: 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .about-copy {
+        display: contents;
+    }
+
+    .about-copy > .section-eyebrow {
+        order: 1;
+        margin-bottom: 8px;
+    }
+
+    .about-copy h2 {
+        order: 2;
+        margin: 0 0 16px;
+    }
+
+    .about-visual {
+        order: 3;
+        margin-bottom: 20px;
+    }
+
+    .about-copy > p {
+        order: 4;
+    }
+
+    .about-points {
+        order: 5;
+    }
+
+    .about-button {
+        order: 6;
+        align-self: flex-start;
     }
 
     .about-image {

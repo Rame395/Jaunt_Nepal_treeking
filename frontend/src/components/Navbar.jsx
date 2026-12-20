@@ -1,34 +1,10 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { LOGO, imageSrc } from '../config.js';
-import { useAuth } from '../context/AuthContext.jsx';
-import { ADMIN_URL } from '../api.js';
-import { INFO_PAGES, infoPath } from '../data/infoPages.js';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { imageSrc } from '../config.js';
+import { infoPath } from '../data/infoPages.js';
 import useApi from '../hooks/useApi.js';
 import { useSiteSettings } from '../context/SiteSettingsContext.jsx';
-
-const DEFAULT_DESTINATIONS = [
-  { label: 'Nepal', url: '/destinations#nepal' },
-  { label: 'Bhutan', url: '/destinations#bhutan' },
-  { label: 'Tibet', url: '/destinations#tibet' },
-];
-
-const DEFAULT_TREKKING_LINKS = [
-  { label: 'Bhutan', url: '/destinations#bhutan' },
-  { label: 'Tibet', url: '/destinations#tibet' },
-  { label: 'All trips', url: '/tours' },
-];
-
-const activities = [
-  ['Hiking', 'hiking', 'fa-person-hiking', '1–3 days · Easy to moderate', 'Day hikes and short walks around Nepal.', 'annapurna.jpg'],
-  ['Rafting', 'rafting', 'fa-water', '1–3 days · Grade II–IV', 'Paddle Nepal’s rivers with certified local guides.', 'mustang.jpg'],
-  ['Jungle Safari', 'safari', 'fa-paw', '2–4 days · Easy', 'Explore Chitwan and Bardia with local naturalists.', 'mustang.jpg'],
-  ['Helicopter Tours', 'helicopter', 'fa-helicopter', '3–5 hours · All levels', 'Take in Everest and Annapurna from above.', 'everest.jpg'],
-];
-
-const FALLBACK_ACTIVITIES = activities.map(([name, slug, icon, meta, text]) => ({
-  name, slug, icon, meta, text,
-}));
+import SiteSearch from './SiteSearch.jsx';
 
 const FALLBACK_TREKS = [
   { slug: 'everest-base-camp', name: 'Everest Base Camp Trek', region: 'Everest', days: 14, altitude: 5364, difficulty: 'Challenging', image: 'everest.jpg' },
@@ -36,6 +12,14 @@ const FALLBACK_TREKS = [
   { slug: 'langtang-valley', name: 'Langtang Valley Trek', region: 'Langtang', days: 8, altitude: 3870, difficulty: 'Easy–Moderate', image: 'mustang.jpg' },
   { slug: 'manaslu-circuit', name: 'Manaslu Circuit Trek', region: 'Manaslu', days: 16, altitude: 5160, difficulty: 'Challenging', image: 'everest.jpg' },
 ];
+
+const TREK_CATEGORIES = [
+  { key: 'easy', label: 'Easy Treks', difficulties: ['easy', 'easymoderate'] },
+  { key: 'moderate', label: 'Moderate Treks', difficulties: ['moderate'] },
+  { key: 'challenging', label: 'Challenging Treks', difficulties: ['challenging', 'strenuous'] },
+];
+
+const difficultyKey = (difficulty) => String(difficulty || '').toLowerCase().replace(/[\s–-]+/g, '');
 
 const isExternalUrl = (url) => /^https?:\/\//i.test(String(url || ''));
 
@@ -48,36 +32,24 @@ function ConfiguredNavLink({ to, className, children, onClick }) {
 export default function Navbar() {
   const [open, setOpen] = useState(false); // mobile collapse
   const [menu, setMenu] = useState(null);  // which dropdown is open
-  const [activeRegion, setActiveRegion] = useState('popular');
-  const [hoveredSlug, setHoveredSlug] = useState(null);
-  const [hoveredActivitySlug, setHoveredActivitySlug] = useState(null);
+  const [activeRegion, setActiveRegion] = useState(null);
+  const [searchOpen, setSearchOpen] = useState(false);
   const closeTimer = useRef(null);
   const ref = useRef(null);
 
   const { pathname, search, hash } = useLocation();
-  const navigate = useNavigate();
-  const { user, logout } = useAuth();
   const siteSettings = useSiteSettings();
   const menuItems = Array.isArray(siteSettings.header_menu) ? siteSettings.header_menu : [];
   const configuredMenu = (key) => menuItems.find((item) => item.key === key);
-  const configuredMenuStyle = (key, fallbackOrder) => {
-    if (!menuItems.length) return { order: fallbackOrder };
-    const index = menuItems.findIndex((item) => item.key === key);
-    return { order: index < 0 ? menuItems.length : index, display: index < 0 ? 'none' : undefined };
-  };
-  const menuLinkProps = (key, fallbackOrder) => {
+  const menuLinkProps = (key) => {
     const item = configuredMenu(key);
     return {
       label: item?.label || key[0].toUpperCase() + key.slice(1),
       url: item?.url || `/${key}`,
-      style: configuredMenuStyle(key, fallbackOrder),
       children: Array.isArray(item?.children) ? item.children : null,
     };
   };
   const treksRes = useApi('/treks');
-  const activitiesRes = useApi('/activities');
-
-  const signOut = async () => { setMenu(null); await logout(); navigate('/'); };
 
   const allTreks = useMemo(() => {
     const list = Array.isArray(treksRes.data) ? treksRes.data : FALLBACK_TREKS;
@@ -95,61 +67,47 @@ export default function Navbar() {
         regionName,
         slug: t.trek_region?.slug || regionName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
         sortOrder: Number(t.trek_region?.sort_order || 0),
-        count: 0,
       };
-      region.count += 1;
       counts.set(key, region);
     });
-    return [
-      { key: 'popular', label: 'Popular treks', count: allTreks.length },
-      ...[...counts.values()]
-        .sort((a, b) => a.sortOrder - b.sortOrder || a.regionName.localeCompare(b.regionName))
-        .map((region) => ({ ...region, label: `${region.regionName} Region` })),
-    ];
+    return [...counts.values()]
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((region) => ({ ...region, label: `${region.regionName} Region` }));
   }, [allTreks]);
 
-  const visibleTreks = useMemo(() => {
-    if (activeRegion === 'popular') return allTreks.slice(0, 12);
-    return allTreks.filter((t) => {
-      const regionName = String(t.trek_region?.name || t.region || '').trim();
-      const key = t.region_id ? `region-${t.region_id}` : `region-${regionName.toLowerCase()}`;
-      return key === activeRegion;
-    }).slice(0, 12);
-  }, [allTreks, activeRegion]);
+  const activeRegionTab = regionTabs.find((tab) => tab.key === activeRegion) || regionTabs[0];
+  const activeRegionKey = activeRegionTab?.key;
+  const visibleTreks = useMemo(() => allTreks.filter((trek) => {
+    const regionName = String(trek.trek_region?.name || trek.region || '').trim();
+    const key = trek.region_id ? `region-${trek.region_id}` : `region-${regionName.toLowerCase()}`;
+    return key === activeRegionKey;
+  }), [allTreks, activeRegionKey]);
 
-  const activeRegionTab = regionTabs.find((tab) => tab.key === activeRegion);
-
-  const previewTrek = useMemo(() => {
-    return visibleTreks.find((t) => t.slug === hoveredSlug)
-      || visibleTreks[0]
-      || allTreks[0]
-      || (Array.isArray(treksRes.data) ? null : FALLBACK_TREKS[0]);
-  }, [visibleTreks, hoveredSlug, allTreks, treksRes.data]);
-
-  const allActivities = useMemo(() => {
-    return activitiesRes.data?.length ? activitiesRes.data : FALLBACK_ACTIVITIES;
-  }, [activitiesRes.data]);
-  const trekkingMenu = menuLinkProps('trekking', 0);
-  const destinationsMenu = menuLinkProps('destinations', 1);
-  const toursMenu = menuLinkProps('tours', 2);
-  const activitiesMenu = menuLinkProps('activities', 3);
-  const aboutMenu = menuLinkProps('about', 4);
-  const guidesMenu = menuLinkProps('guides', 5);
-  const blogMenu = menuLinkProps('blog', 6);
-  const contactMenu = menuLinkProps('contact', 7);
-  const trekkingDropdownLinks = trekkingMenu.children || DEFAULT_TREKKING_LINKS;
-  const destinationLinks = destinationsMenu.children || DEFAULT_DESTINATIONS;
-  const aboutLinks = aboutMenu.children || [
+  const trekkingMenu = menuLinkProps('trekking');
+  const aboutMenu = menuLinkProps('about');
+  const contactMenu = menuLinkProps('contact');
+  const companyLinks = aboutMenu.children || [
     { label: 'About Jaunt Nepal', url: '/about' },
-    ...INFO_PAGES.map((page) => ({ label: page.title, url: infoPath(page.slug) })),
+    { label: 'Our Vision', url: infoPath('our-vision') },
+    { label: 'Why Jaunt Nepal', url: infoPath('why-jaunt-nepal') },
+    { label: 'Legal Documents', url: infoPath('legal-documents') },
+    { label: 'Our Guides', url: '/guides' },
+    { label: 'Travel Blog', url: '/blog' },
   ];
-  const previewActivity = useMemo(() => {
-    return allActivities.find((activity) => activity.slug === hoveredActivitySlug) || allActivities[0];
-  }, [allActivities, hoveredActivitySlug]);
+  const usefulInfoLinks = [
+    { label: 'Destinations', url: '/destinations' },
+    { label: 'Adventure Activities', url: '/activities' },
+    { label: 'Customize My Trip', url: '/customize-trip' },
+    { label: 'Responsible Travel', url: infoPath('responsible-travel') },
+    { label: 'Payment Procedure & Details', url: infoPath('payment-procedure') },
+    { label: 'Terms and Conditions', url: infoPath('terms-and-conditions') },
+    { label: 'Privacy Policy', url: infoPath('privacy-policy') },
+  ];
 
   useEffect(() => {
     setOpen(false);
     setMenu(null);
+    setSearchOpen(false);
   }, [pathname, search, hash]);
 
   useEffect(() => {
@@ -160,7 +118,10 @@ export default function Navbar() {
       }
     };
     const onKey = (e) => {
-      if (e.key === 'Escape') setMenu(null);
+      if (e.key === 'Escape') {
+        setMenu(null);
+        setSearchOpen(false);
+      }
     };
     document.addEventListener('click', onClick);
     document.addEventListener('keydown', onKey);
@@ -198,7 +159,6 @@ export default function Navbar() {
 
   const selectRegion = (key) => {
     setActiveRegion(key);
-    setHoveredSlug(null);
   };
 
   const cls = ({ isActive }) => 'nav-link' + (isActive ? ' active' : '');
@@ -207,11 +167,12 @@ export default function Navbar() {
     <nav className="navbar navbar-expand-xl main-navbar sticky-top" ref={ref}>
       <div className="container">
         <Link className="navbar-brand d-flex align-items-center gap-2" to="/">
-<img
-    src={siteSettings.logo || '/images/logo.png'}
-    className="brand-logo"
-    alt={`${siteSettings.site_name || 'Jaunt Nepal'} logo`}
-/>        </Link>
+          <img
+            src={siteSettings.logo || '/images/logo.png'}
+            className="brand-logo"
+            alt={`${siteSettings.site_name || 'Jaunt Nepal'} logo`}
+          />
+        </Link>
 
         <button
           className="navbar-toggler"
@@ -225,11 +186,15 @@ export default function Navbar() {
         </button>
 
         <div className={'collapse navbar-collapse' + (open ? ' show' : '')} id="mainNavbar">
-          <ul className="navbar-nav mx-auto align-items-xl-center">
+          <ul className="navbar-nav ms-xl-auto align-items-xl-center">
+            <li className="nav-item" style={{ order: 0 }}>
+              <NavLink to="/" end className={cls}>Home</NavLink>
+            </li>
+
             {/* Main Trekking Mega-Dropdown */}
             <li
               className={'nav-item dropdown mega-dropdown' + (menu === 'trek' ? ' is-open' : '')}
-              style={trekkingMenu.style}
+              style={{ order: 1 }}
               onMouseEnter={() => openMenuHover('trek')}
               onMouseLeave={closeMenuHover}
             >
@@ -243,246 +208,67 @@ export default function Navbar() {
               </a>
 
               <div className={'dropdown-menu mega-menu jn-mega' + (menu === 'trek' ? ' show' : '')}>
+                <div className="jn-mega-title">
+                  <h3>Trekking</h3>
+                  {activeRegionTab && (
+                    <Link
+                      to={`/regions/${encodeURIComponent(activeRegionTab.slug)}`}
+                      onClick={() => setMenu(null)}
+                    >
+                      Browse {activeRegionTab.regionName} treks
+                      <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+                    </Link>
+                  )}
+                </div>
                 <div className="jn-mega-grid">
-                  {/* Left column: Region tabs + cross-border */}
                   <div className="jn-mega-side">
-                    <span className="jn-mega-eyebrow">Nepal regions</span>
+                    <span className="jn-mega-eyebrow">Regions</span>
                     <div className="jn-mega-tabs" role="group" aria-label="Trekking regions">
                       {regionTabs.map((tab) => (
-                        <Link
+                        <button
+                          type="button"
                           key={tab.key}
-                          to={tab.key === 'popular' ? '/trekking' : `/trekking?region=${encodeURIComponent(tab.slug)}`}
-                          className={'jn-mega-tab' + (activeRegion === tab.key ? ' on' : '')}
+                          className={'jn-mega-tab' + (activeRegionTab?.key === tab.key ? ' on' : '')}
+                          aria-pressed={activeRegionTab?.key === tab.key}
                           onMouseEnter={() => selectRegion(tab.key)}
-                          onClick={() => setMenu(null)}
+                          onFocus={() => selectRegion(tab.key)}
+                          onClick={() => selectRegion(tab.key)}
                         >
-                          <span className="jn-mega-tab-left">
-                            <span className="jn-mega-dot" aria-hidden="true" />
-                            <span>{tab.label}</span>
-                          </span>
-                          <span className="jn-mega-count">{tab.count}</span>
-                        </Link>
+                          {tab.label}
+                        </button>
                       ))}
-                    </div>
-
-                    <div className="jn-mega-also">
-                      <span className="jn-mega-eyebrow">More trekking links</span>
-                      <div className="jn-mega-also-links">
-                        {trekkingDropdownLinks.map((item, index) => (
-                          <Fragment key={`${item.label}-${index}`}>
-                            {index > 0 && <span aria-hidden="true">·</span>}
-                            <ConfiguredNavLink to={item.url} onClick={() => setMenu(null)}>{item.label}</ConfiguredNavLink>
-                          </Fragment>
-                        ))}
-                      </div>
                     </div>
                   </div>
 
-                  {/* Center column: Interactive 2-column route grid */}
-                  <div className="jn-mega-center">
-                    <div className="jn-mega-head">
-                      <div>
-                        <h5>
-                          {activeRegion === 'popular'
-                            ? 'Popular treks in Nepal'
-                            : `${activeRegionTab?.regionName || 'Selected'} Region treks`}
-                        </h5>
-                        <p>
-                          {activeRegion === 'popular'
-                            ? 'Handpicked routes ranked by seasonal demand across Nepal'
-                            : `Curated teahouse & lodge routes in the ${activeRegionTab?.regionName || 'selected'} Himalayas`}
-                        </p>
-                      </div>
-                      <Link
-                        to={activeRegion === 'popular' ? '/trekking' : `/trekking?region=${encodeURIComponent(activeRegionTab?.slug || '')}`}
-                        className="jn-mega-all"
-                        onClick={() => setMenu(null)}
-                      >
-                        {activeRegion === 'popular' ? 'All Nepal treks' : `Explore ${activeRegionTab?.regionName || 'region'} Region`}
-                        <i className="fa-solid fa-arrow-right" />
-                      </Link>
-                    </div>
+                  <div className="jn-trek-categories">
+                    {TREK_CATEGORIES.map((category) => {
+                      const categoryTreks = visibleTreks.filter((trek) => (
+                        category.difficulties.includes(difficultyKey(trek.difficulty))
+                      ));
 
-                    <div className="jn-mega-routes">
-                      {visibleTreks.map((t) => (
-                        <Link
-                          key={t.slug}
-                          to={`/trekking/${t.slug}`}
-                          className={'jn-route-item' + (previewTrek?.slug === t.slug ? ' active' : '')}
-                          onMouseEnter={() => setHoveredSlug(t.slug)}
-                          onFocus={() => setHoveredSlug(t.slug)}
-                          onClick={() => setMenu(null)}
-                        >
-                          <span className="jn-route-name">{t.name}</span>
-                          <span className="jn-route-meta">
-                            {t.days ? `${t.days}d` : ''}
-                            {t.days && t.altitude ? ' · ' : ''}
-                            {t.altitude ? `${Number(t.altitude).toLocaleString('en-US')}m` : ''}
-                          </span>
-                        </Link>
-                      ))}
-                    </div>
-
-                    <div className="jn-mega-foot">
-                      <span>Private &amp; small-group departures from Kathmandu</span>
-                      <Link to="/trekking" onClick={() => setMenu(null)}>
-                        Compare all Nepal routes <i className="fa-solid fa-arrow-right" />
-                      </Link>
-                    </div>
-                  </div>
-
-                  {/* Right column: Live featured preview card */}
-                  <div className="jn-mega-preview">
-                    {previewTrek && (
-                      <Link
-                        to={`/trekking/${previewTrek.slug}`}
-                        className="jn-preview-card"
-                        onClick={() => setMenu(null)}
-                      >
-                        <div className="jn-preview-media">
-                          <img src={imageSrc(previewTrek)} alt={previewTrek.name} />
-                          {previewTrek.difficulty && (
-                            <span className="jn-preview-badge">{previewTrek.difficulty}</span>
+                      return (
+                        <section className="jn-trek-category" key={category.key}>
+                          <h4>{category.label}</h4>
+                          {categoryTreks.length ? (
+                            <div className="jn-trek-card-list">
+                              {categoryTreks.map((trek) => (
+                                <Link
+                                  to={`/trekking/${trek.slug}`}
+                                  className="jn-trek-card"
+                                  key={trek.slug}
+                                  onClick={() => setMenu(null)}
+                                >
+                                  <img src={imageSrc(trek)} alt="" />
+                                  <span>{trek.name}</span>
+                                </Link>
+                              ))}
+                            </div>
+                          ) : (
+                            <p className="jn-trek-category-empty">No treks in this category yet.</p>
                           )}
-                        </div>
-                        <div className="jn-preview-body">
-                          <span className="jn-preview-region">{previewTrek.region} Region, Nepal</span>
-                          <strong>{previewTrek.name}</strong>
-                          <span className="jn-preview-meta">
-                            {previewTrek.days ? `${previewTrek.days} days` : ''}
-                            {previewTrek.days && previewTrek.altitude ? ' · ' : ''}
-                            {previewTrek.altitude ? `${Number(previewTrek.altitude).toLocaleString('en-US')} m` : ''}
-                          </span>
-                          <span className="jn-preview-cta">
-                            View itinerary <i className="fa-solid fa-arrow-right" />
-                          </span>
-                        </div>
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </li>
-
-            <li
-              className={'nav-item dropdown' + (menu === 'dest' ? ' is-open' : '')}
-              style={destinationsMenu.style}
-              onMouseEnter={() => openMenuHover('dest')}
-              onMouseLeave={closeMenuHover}
-            >
-              <a
-                className={'nav-link dropdown-toggle jn-nav-trigger' + (menu === 'dest' ? ' is-open' : '')}
-                href={destinationsMenu.url}
-                aria-expanded={menu === 'dest'}
-                onClick={toggle('dest')}
-              >
-                {destinationsMenu.label} <i className="fa-solid fa-chevron-down jn-chev" aria-hidden="true" />
-              </a>
-              <ul className={'dropdown-menu' + (menu === 'dest' ? ' show' : '')}>
-                {destinationLinks.map((item, index) => (
-                  <li key={`${item.label}-${index}`}><ConfiguredNavLink className="dropdown-item" to={item.url || '/destinations'}>{item.label}</ConfiguredNavLink></li>
-                ))}
-              </ul>
-            </li>
-
-            <li className="nav-item" style={toursMenu.style}><ConfiguredNavLink to={toursMenu.url} className={cls}>{toursMenu.label}</ConfiguredNavLink></li>
-
-            <li
-              className={'nav-item dropdown mega-dropdown activities-mega-dropdown' + (menu === 'act' ? ' is-open' : '')}
-              style={activitiesMenu.style}
-              onMouseEnter={() => openMenuHover('act')}
-              onMouseLeave={closeMenuHover}
-            >
-              <a
-                className={'nav-link dropdown-toggle jn-nav-trigger' + (menu === 'act' ? ' is-open' : '')}
-                href={activitiesMenu.url}
-                aria-expanded={menu === 'act'}
-                onClick={toggle('act')}
-              >
-                {activitiesMenu.label} <i className="fa-solid fa-chevron-down jn-chev" aria-hidden="true" />
-              </a>
-              <div className={'dropdown-menu mega-menu jn-mega activities-mega' + (menu === 'act' ? ' show' : '')}>
-                <div className="jn-mega-grid">
-                  <div className="jn-mega-side">
-                    <span className="jn-mega-eyebrow">Make the most of Nepal</span>
-                    <p className="jn-mega-side-copy">
-                      Add a day on the river, a wildlife safari, or a scenic flight to your trip.
-                    </p>
-                    <div className="jn-mega-also">
-                      <span className="jn-mega-eyebrow">Plan your adventure</span>
-                      <div className="jn-mega-also-links">
-                        <Link to="/activities" onClick={() => setMenu(null)}>All activities</Link>
-                        <span aria-hidden="true">·</span>
-                        <Link to="/customize-trip" onClick={() => setMenu(null)}>Build a trip</Link>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="jn-mega-center">
-                    <div className="jn-mega-head">
-                      <div>
-                        <h5>Adventure activities</h5>
-                        <p>Find an experience to make your Nepal trip your own.</p>
-                      </div>
-                      <Link to="/activities" className="jn-mega-all" onClick={() => setMenu(null)}>
-                        All activities <i className="fa-solid fa-arrow-right" aria-hidden="true" />
-                      </Link>
-                    </div>
-
-                    <div className="jn-mega-routes jn-activity-routes">
-                      {allActivities.map((activity) => (
-                        <Link
-                          key={activity.slug}
-                          to={`/activities#${activity.slug}`}
-                          className={'jn-route-item jn-activity-item' + (previewActivity?.slug === activity.slug ? ' active' : '')}
-                          onMouseEnter={() => setHoveredActivitySlug(activity.slug)}
-                          onFocus={() => setHoveredActivitySlug(activity.slug)}
-                          onClick={() => setMenu(null)}
-                        >
-                          <span className="jn-route-name">
-                            <i className={`fa-solid ${activity.icon || 'fa-person-hiking'}`} aria-hidden="true" />
-                            {activity.name}
-                          </span>
-                          <span className="jn-route-meta">{activity.meta || 'Explore in Nepal'}</span>
-                        </Link>
-                      ))}
-                    </div>
-
-                    <div className="jn-mega-foot">
-                      <span>Pair an activity with a trek or custom tour.</span>
-                      <Link to="/customize-trip" onClick={() => setMenu(null)}>
-                        Plan your trip <i className="fa-solid fa-arrow-right" aria-hidden="true" />
-                      </Link>
-                    </div>
-                  </div>
-
-                  <div className="jn-mega-preview">
-                    {previewActivity && (
-                      <Link
-                        to={`/activities#${previewActivity.slug}`}
-                        className="jn-preview-card"
-                        onClick={() => setMenu(null)}
-                      >
-                        <div className="jn-preview-media">
-                          <img
-                            src={imageSrc(
-                              previewActivity,
-                              activities.find(([, slug]) => slug === previewActivity.slug)?.[5] || 'everest.jpg',
-                            )}
-                            alt={previewActivity.name}
-                          />
-                          <span className="jn-preview-badge">Nepal activity</span>
-                        </div>
-                        <div className="jn-preview-body">
-                          <span className="jn-preview-region">Adventure in Nepal</span>
-                          <strong>{previewActivity.name}</strong>
-                          <span className="jn-preview-meta">{previewActivity.meta || 'Ask us to plan your experience'}</span>
-                          <span className="jn-preview-cta">
-                            View activity <i className="fa-solid fa-arrow-right" aria-hidden="true" />
-                          </span>
-                        </div>
-                      </Link>
-                    )}
+                        </section>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -490,7 +276,7 @@ export default function Navbar() {
 
             <li
               className={'nav-item dropdown' + (menu === 'about' ? ' is-open' : '')}
-              style={aboutMenu.style}
+              style={{ order: 2 }}
               onMouseEnter={() => openMenuHover('about')}
               onMouseLeave={closeMenuHover}
             >
@@ -500,59 +286,51 @@ export default function Navbar() {
                 aria-expanded={menu === 'about'}
                 onClick={toggle('about')}
               >
-                {aboutMenu.label} <i className="fa-solid fa-chevron-down jn-chev" aria-hidden="true" />
+                Company <i className="fa-solid fa-chevron-down jn-chev" aria-hidden="true" />
               </a>
               <ul className={'dropdown-menu about-menu' + (menu === 'about' ? ' show' : '')}>
-                {aboutLinks.map((item, index) => (
+                {companyLinks.map((item, index) => (
                   <li key={`${item.label}-${index}`}><ConfiguredNavLink className="dropdown-item" to={item.url || '/about'}>{item.label}<i className="fa-solid fa-chevron-right" aria-hidden="true" /></ConfiguredNavLink></li>
                 ))}
               </ul>
             </li>
-
-            <li className="nav-item" style={guidesMenu.style}><ConfiguredNavLink to={guidesMenu.url} className={cls}>{guidesMenu.label}</ConfiguredNavLink></li>
-            <li className="nav-item" style={blogMenu.style}><ConfiguredNavLink to={blogMenu.url} className={cls}>{blogMenu.label}</ConfiguredNavLink></li>
-            <li className="nav-item" style={contactMenu.style}><ConfiguredNavLink to={contactMenu.url} className={cls}>{contactMenu.label}</ConfiguredNavLink></li>
-            {menuItems.filter((item) => !['trekking', 'destinations', 'tours', 'activities', 'about', 'guides', 'blog', 'contact'].includes(item.key)).map((item, index) => (
-              <li className="nav-item" key={item.key || item.url || index} style={{ order: menuItems.indexOf(item) }}>
-                {item.children?.length ? (
-                  <div className={'dropdown' + (menu === `custom-${index}` ? ' show' : '')}>
-                    <a className="nav-link dropdown-toggle jn-nav-trigger" href={item.url || '#'} onClick={toggle(`custom-${index}`)} aria-expanded={menu === `custom-${index}`}>
-                      {item.label}<i className="fa-solid fa-chevron-down jn-chev" aria-hidden="true" />
-                    </a>
-                    <ul className={'dropdown-menu' + (menu === `custom-${index}` ? ' show' : '')}>
-                      {item.children.map((child, childIndex) => <li key={`${child.label}-${childIndex}`}><ConfiguredNavLink className="dropdown-item" to={child.url} onClick={() => setMenu(null)}>{child.label}</ConfiguredNavLink></li>)}
-                    </ul>
-                  </div>
-                ) : <ConfiguredNavLink to={item.url} className={cls}>{item.label}</ConfiguredNavLink>}
-              </li>
-            ))}
+            <li
+              className={'nav-item dropdown' + (menu === 'info' ? ' is-open' : '')}
+              style={{ order: 3 }}
+              onMouseEnter={() => openMenuHover('info')}
+              onMouseLeave={closeMenuHover}
+            >
+              <a
+                className={'nav-link dropdown-toggle jn-nav-trigger' + (menu === 'info' ? ' is-open' : '')}
+                href="/destinations"
+                aria-expanded={menu === 'info'}
+                onClick={toggle('info')}
+              >
+                Useful Info <i className="fa-solid fa-chevron-down jn-chev" aria-hidden="true" />
+              </a>
+              <ul className={'dropdown-menu about-menu' + (menu === 'info' ? ' show' : '')}>
+                {usefulInfoLinks.map((item) => (
+                  <li key={item.url}>
+                    <ConfiguredNavLink className="dropdown-item" to={item.url}>
+                      {item.label}<i className="fa-solid fa-chevron-right" aria-hidden="true" />
+                    </ConfiguredNavLink>
+                  </li>
+                ))}
+              </ul>
+            </li>
+            <li className="nav-item" style={{ order: 4 }}>
+              <ConfiguredNavLink to={contactMenu.url} className={cls}>Contact Us</ConfiguredNavLink>
+            </li>
           </ul>
 
-          <div className="nav-actions d-flex align-items-center gap-3">
-            {user ? (
-              <div className="dropdown">
-                <button type="button" className="user-menu-btn" onClick={toggle('user')} aria-expanded={menu === 'user'}>
-                  {user.avatar_url
-                    ? <img src={user.avatar_url} alt="" className="nav-avatar" />
-                    : <span className="nav-avatar">{user.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()}</span>}
-                  <span className="d-none d-xxl-inline">{user.name.split(' ')[0]}</span>
-                  <i className="fa-solid fa-chevron-down small" />
-                </button>
-                <ul className={'dropdown-menu dropdown-menu-end user-menu' + (menu === 'user' ? ' show' : '')}>
-                  <li className="dropdown-header"><strong className="d-block text-dark">{user.name}</strong><small>{user.email}</small></li>
-                  <li><hr className="dropdown-divider" /></li>
-                  <li><Link className="dropdown-item" to="/profile"><i className="fa-regular fa-user me-2" />My profile</Link></li>
-                  <li><Link className="dropdown-item" to="/profile?tab=bookings"><i className="fa-regular fa-calendar-check me-2" />My bookings</Link></li>
-                  <li><Link className="dropdown-item" to="/profile?tab=edit"><i className="fa-regular fa-pen-to-square me-2" />Edit profile</Link></li>
-                  {user.is_admin && <li><a className="dropdown-item" href={ADMIN_URL} target="_blank" rel="noreferrer"><i className="fa-solid fa-gauge-high me-2" />Admin dashboard</a></li>}
-                  <li><hr className="dropdown-divider" /></li>
-                  <li><button type="button" className="dropdown-item text-danger" onClick={signOut}><i className="fa-solid fa-right-from-bracket me-2" />Log out</button></li>
-                </ul>
-              </div>
+          <div className={'nav-actions d-flex align-items-center' + (searchOpen ? ' search-open' : '')}>
+            {searchOpen ? (
+              <SiteSearch onDone={() => { setSearchOpen(false); setOpen(false); }} />
             ) : (
-              <Link to="/login" className="login-link"><i className="fa-regular fa-user me-1" />Login</Link>
+              <button type="button" className="nav-search-trigger" onClick={() => setSearchOpen(true)} aria-label="Search the website" aria-expanded={searchOpen}>
+                <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+              </button>
             )}
-            <Link to="/customize-trip" className="btn btn-brand">Plan a Trip</Link>
           </div>
         </div>
       </div>

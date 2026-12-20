@@ -466,6 +466,11 @@ export default function TrekDetail() {
 
   useEffect(() => { setPhoto(0); }, [slug]);
 
+  useEffect(() => {
+    document.body.classList.add('trek-detail-page');
+    return () => document.body.classList.remove('trek-detail-page');
+  }, []);
+
   // Keep the active tab visible inside the horizontally-scrolling tab bar (mobile).
   useEffect(() => {
     const bar = tabsRef.current;
@@ -579,32 +584,30 @@ export default function TrekDetail() {
   return (
     <div className="trek-detail">
       {faqItems.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqStructuredData }} />}
-      {/* ---------- Title + breadcrumb ---------- */}
-      <header className="td-head container">
-        <nav aria-label="breadcrumb">
-          <ol className="td-crumbs">
-            <li><Link to="/"><i className="fa-solid fa-house" /> Home</Link></li>
-            <li><Link to="/trekking">Trekking</Link></li>
-            <li><Link to={`/trekking?region=${encodeURIComponent(regionSlug)}`}>{region} Region</Link></li>
-            <li aria-current="page">{t.name}</li>
-          </ol>
-        </nav>
-        <h1 className="td-title">{t.name} <span>{t.days}-Day Trek</span></h1>
-        <div className="td-head-meta">
-          {rating > 0 && <span className="td-rating">{stars(rating)} <b>{rating.toFixed(1)}</b>{reviews.length > 0 && <small>({reviews.length} reviews)</small>}</span>}
-          <span><i className="fa-solid fa-location-dot" />{region}, {country}</span>
-          {t.difficulty && <span className="td-chip">{t.difficulty}</span>}
-        </div>
-      </header>
-
-      {/* ---------- Hero image ---------- */}
-      <section className="container">
-        <div className="td-hero" style={{ backgroundImage: hero ? `url('${hero}')` : 'linear-gradient(135deg, var(--brand-dark), var(--brand))' }}>
-          <div className="td-hero-shade" />
+      {/* ---------- Full-bleed Hero ---------- */}
+      <section className="td-hero" style={{ backgroundImage: hero ? `url('${hero}')` : 'linear-gradient(135deg, var(--brand-dark), var(--brand))' }}>
+        <div className="td-hero-shade" />
+        <div className="container td-hero-inner">
           <div className="td-hero-copy">
-            <span className="td-hero-badge"><i className="fa-solid fa-mountain-sun" />{region} Region</span>
-            <h2>{t.name}</h2>
-            {t.summary && <p>{t.summary}</p>}
+            <nav aria-label="breadcrumb">
+              <ol className="td-crumbs td-crumbs--hero">
+                <li><Link to="/"><i className="fa-solid fa-house" /> Home</Link></li>
+                <li><Link to="/trekking">Trekking</Link></li>
+                <li><Link to={`/regions/${encodeURIComponent(regionSlug)}`}>{region} Region</Link></li>
+                <li aria-current="page">{t.name}</li>
+              </ol>
+            </nav>
+            <span className="td-hero-badge">
+              <i className="fa-solid fa-mountain-sun" />
+              {region} Region{t.days ? ` · ${t.days}-Day Trek` : ''}
+            </span>
+            <h1>{t.name}</h1>
+            <div className="td-head-meta td-hero-meta">
+              {rating > 0 && <span className="td-rating">{stars(rating)} <b>{rating.toFixed(1)}</b>{reviews.length > 0 && <small>({reviews.length} reviews)</small>}</span>}
+              <span><i className="fa-solid fa-location-dot" />{region}, {country}</span>
+              {t.difficulty && <span className="td-chip td-chip--hero">{t.difficulty}</span>}
+            </div>
+            {t.summary && <p className="td-hero-summary">{t.summary}</p>}
             <div className="td-hero-cta">
               <button type="button" className="btn btn-gold" onClick={() => goTo('book')}>Book Now <i className="fa-solid fa-arrow-right ms-1" /></button>
               <button type="button" className="btn btn-glass" onClick={() => setInquiry(true)}><i className="fa-regular fa-paper-plane me-1" />Send Inquiry</button>
@@ -618,7 +621,9 @@ export default function TrekDetail() {
             </div>
           )}
         </div>
+      </section>
 
+      <section className="container">
         {/* ---------- Overlapping trip-facts card ---------- */}
         <div className="td-facts td-reveal">
           <div className="td-facts-name">
@@ -933,7 +938,7 @@ export default function TrekDetail() {
       </section>
 
       {/* ---------- Big CTA band ---------- */}
-      <section className="td-cta" style={{ backgroundImage: `linear-gradient(100deg, rgb(2 29 66 / 92%), rgb(1 59 132 / 70%) 55%, rgb(1 59 132 / 25%)), url('${img('annapurna.jpg')}')` }}>
+      <section className="td-cta" style={{ backgroundImage: `linear-gradient(100deg, rgb(36 48 16 / 92%), rgb(36 48 16 / 70%) 55%, rgb(36 48 16 / 25%)), url('${img('annapurna.jpg')}')` }}>
         <div className="container td-reveal">
           <span className="section-eyebrow">Explore the adventures</span>
           <h2>Ready to trek the {t.name}?</h2>

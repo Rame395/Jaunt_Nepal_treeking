@@ -16,7 +16,7 @@
 .user-menu .dropdown-header { white-space: normal; }
 
 /* ---- profile ---- */
-.pf-hero { padding: 54px 0 0; color: #fff; background: linear-gradient(120deg, rgb(5 24 48 / 92%), rgb(11 63 128 / 82%)), url('/images/hero/everest.jpg') center / cover; }
+.pf-hero { padding: 54px 0 0; color: #fff; background: linear-gradient(120deg, rgb(36 48 16 / 92%), rgb(36 48 16 / 82%)), url('/images/hero/everest.jpg') center / cover; }
 .pf-hero-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 26px; }
 .pf-avatar-wrap { position: relative; flex: 0 0 auto; }
 .pf-avatar { width: 120px; height: 120px; border: 4px solid rgb(255 255 255 / 85%); border-radius: 50%; object-fit: cover; box-shadow: 0 10px 30px rgb(0 0 0 / 25%); }
@@ -24,10 +24,10 @@
 .pf-avatar-btn { position: absolute; right: 2px; bottom: 6px; display: grid; width: 36px; height: 36px; place-items: center; border: 3px solid #fff; border-radius: 50%; color: #fff; background: var(--brand); }
 .pf-avatar-btn:hover { background: var(--brand-dark); }
 .pf-identity { flex: 1; min-width: 240px; }
-.pf-identity h1 { margin: 4px 0 8px; font-family: "Poppins", sans-serif; font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 700; }
+.pf-identity h1 { margin: 4px 0 8px; font-family: var(--site-font-display, "Poppins", sans-serif); font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 700; }
 .pf-meta { display: flex; flex-wrap: wrap; gap: 8px 22px; color: rgb(255 255 255 / 82%); font-size: .93rem; }
 .pf-meta i { margin-right: 7px; color: var(--accent); }
-.pf-hero-error { display: inline-block; margin-top: 10px; padding: 4px 10px; border-radius: 8px; background: rgb(220 53 69 / 85%); font-size: .85rem; }
+.pf-hero-error { display: inline-block; margin-top: 10px; padding: 4px 10px; border-radius: 8px; background: rgb(169 130 67 / 85%); font-size: .85rem; }
 .pf-admin-btn { align-self: flex-start; font-weight: 600; }
 .pf-stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 34px; margin-bottom: -46px; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 12px 30px rgb(15 23 42 / 12%); }
 .pf-stats div { padding: 18px 12px; border-right: 1px solid #edf1f6; text-align: center; }
@@ -62,9 +62,9 @@
 
 .pf-status { display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: .74rem; font-weight: 700; letter-spacing: .02em; text-transform: capitalize; }
 .pf-status-pending, .pf-status-new { color: #8a5a00; background: #fff4d6; }
-.pf-status-confirmed, .pf-status-in_progress { color: #0b3f80; background: #e3edfa; }
+.pf-status-confirmed, .pf-status-in_progress { color: var(--brand); background: var(--brand-soft); }
 .pf-status-completed, .pf-status-quoted { color: #1d6b3a; background: #e3f5e9; }
-.pf-status-cancelled, .pf-status-closed { color: #7a2630; background: #fbe7ea; }
+.pf-status-cancelled, .pf-status-closed { color: #8a5a00; background: #fff4d6; }
 
 .pf-booking { display: grid; grid-template-columns: 120px 1fr auto; gap: 18px; align-items: center; padding: 14px; border: 1px solid #e5eaf2; border-radius: 12px; }
 .pf-booking img { width: 120px; height: 90px; border-radius: 10px; object-fit: cover; }
@@ -73,7 +73,7 @@
 .pf-booking h3 a:hover { color: var(--brand); }
 .pf-booking-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0; color: var(--muted); font-size: .86rem; }
 .pf-booking-meta i { margin-right: 6px; }
-.pf-admin-note { display: flex; gap: 8px; padding: 8px 10px; border-radius: 8px; color: #0b3f80; background: #eef4fb; font-size: .86rem; }
+.pf-admin-note { display: flex; gap: 8px; padding: 8px 10px; border-radius: 8px; color: var(--brand); background: var(--brand-soft); font-size: .86rem; }
 .pf-booking-side { display: grid; justify-items: end; text-align: right; }
 .pf-booking-side strong { color: var(--brand); font-size: 1.2rem; }
 

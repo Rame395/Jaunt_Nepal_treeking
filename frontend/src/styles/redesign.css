@@ -1,16 +1,16 @@
 /* =========================================================
    Jaunt Nepal - redesign layer (loaded last, after theme.css)
    Idea: the footer's ridge line + trail green carry through the
-   whole site. Logo colours: navy #013b84 and gold #f5b432.
+   whole site. Logo colours: black forest #243010 and antique gold #c6a15b.
    Headings: Bricolage Grotesque. Body: Poppins.
    ========================================================= */
 :root {
-    --navy: #013b84;
-    --trail: #f5b432;
-    --trail-ink: #8a5a00;
+    --navy: #243010;
+    --trail: #c6a15b;
+    --trail-ink: #a98243;
     --mist: #e8effa;
     --tint: #f2f6fc;
-    --font-display: "Bricolage Grotesque", "Poppins", system-ui, sans-serif;
+    --font-display: "Poppins", system-ui, sans-serif;
 }
 
 h1, h2, h3, h4 { font-family: var(--font-display); }
@@ -90,7 +90,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); }
     padding: 70px 0 140px;
     color: #fff;
     background:
-        linear-gradient(100deg, rgb(1 42 94 / 93%) 0%, rgb(1 42 94 / 70%) 52%, rgb(1 42 94 / 34%) 100%),
+        linear-gradient(100deg, rgb(36 48 16 / 93%) 0%, rgb(36 48 16 / 70%) 52%, rgb(36 48 16 / 34%) 100%),
         var(--hero-img) center 45% / cover;
 }
 .rj-hero--compact { padding: 52px 0 128px; }
@@ -122,8 +122,8 @@ h1, h2, h3, h4 { font-family: var(--font-display); }
 .hero-section { position: relative; }
 .hero-overlay {
     background:
-        linear-gradient(90deg, rgb(1 42 94 / 90%) 0%, rgb(1 42 94 / 58%) 46%, rgb(1 42 94 / 6%) 100%),
-        linear-gradient(0deg, rgb(1 42 94 / 55%) 0%, transparent 52%);
+        linear-gradient(90deg, rgb(36 48 16 / 90%) 0%, rgb(36 48 16 / 58%) 46%, rgb(36 48 16 / 6%) 100%),
+        linear-gradient(0deg, rgb(36 48 16 / 55%) 0%, transparent 52%);
 }
 .hero-content { padding-bottom: clamp(120px, 14vw, 190px); }
 .hero-content .hero-title {
@@ -132,7 +132,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); }
     letter-spacing: -.035em;
     line-height: 1.02;
 }
-.hero-badge { border-color: rgb(255 255 255 / 30%); background: rgb(1 42 94 / 40%); backdrop-filter: blur(6px); }
+.hero-badge { border-color: rgb(255 255 255 / 30%); background: rgb(36 48 16 / 40%); backdrop-filter: blur(6px); }
 .hero-badge i { color: var(--accent); }
 .hero-button-primary { border-color: var(--accent) !important; }
 .hero-facts {
@@ -204,7 +204,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); }
     padding: 5px 12px;
     border-radius: 999px;
     color: #fff;
-    background: rgb(1 42 94 / 82%);
+    background: rgb(36 48 16 / 82%);
     backdrop-filter: blur(6px);
     font-size: .74rem;
     font-weight: 600;
@@ -217,7 +217,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); }
 .rj-trek__meta i { margin-right: 6px; }
 .rj-trek__meta .is-easy i { color: #2f8f5b; }
 .rj-trek__meta .is-moderate i { color: var(--accent-dark); }
-.rj-trek__meta .is-hard i { color: #c0462f; }
+.rj-trek__meta .is-hard i { color: #a98243; }
 .rj-trek__summary {
     display: -webkit-box;
     margin: 12px 0 0;
@@ -286,7 +286,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); }
 .rj-dest:first-child,
 .rj-dest:nth-child(2):last-child { grid-row: 1 / 3; }
 .rj-dest img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease); }
-.rj-dest::after { position: absolute; inset: 0; background: linear-gradient(0deg, rgb(1 42 94 / 86%) 0%, rgb(1 42 94 / 10%) 58%); content: ""; }
+.rj-dest::after { position: absolute; inset: 0; background: linear-gradient(0deg, rgb(36 48 16 / 86%) 0%, rgb(36 48 16 / 10%) 58%); content: ""; }
 .rj-dest:hover img { transform: scale(1.06); }
 .rj-dest:hover { color: #fff; }
 .rj-dest__copy { position: absolute; right: 70px; bottom: 22px; left: 24px; z-index: 1; display: grid; gap: 2px; }
@@ -321,7 +321,7 @@ main .about-points i { color: var(--trail-ink); }
 main .popular-regions { padding-bottom: 80px; background: var(--tint); }
 main .popular-regions-heading h2 { font-family: var(--font-display); letter-spacing: -.025em; }
 main .popular-regions-heading h2 span { color: var(--accent); }
-main .popular-regions-heading::before { background: linear-gradient(90deg, rgb(1 42 94 / 93%), rgb(1 42 94 / 68%)); }
+main .popular-regions-heading::before { background: linear-gradient(90deg, rgb(36 48 16 / 93%), rgb(36 48 16 / 68%)); }
 main .popular-regions-heading .section-eyebrow { color: #fff; }
 
 main .why-choose-section { padding: 70px 0 80px; background: transparent; }
@@ -459,7 +459,7 @@ main .guide-avatar { border-color: var(--trail); background: linear-gradient(135
     border-radius: 30px;
     color: #fff;
     background:
-        linear-gradient(100deg, rgb(1 42 94 / 95%) 0%, rgb(1 42 94 / 78%) 60%, rgb(1 42 94 / 55%) 100%),
+        linear-gradient(100deg, rgb(36 48 16 / 95%) 0%, rgb(36 48 16 / 78%) 60%, rgb(36 48 16 / 55%) 100%),
         var(--cta-img) center / cover;
 }
 .rj-cta__copy { max-width: 600px; }
@@ -567,7 +567,7 @@ main .guide-avatar { border-color: var(--trail); background: linear-gradient(135
    Navbar
    ========================================================= */
 .rj-nav { position: sticky; top: 0; z-index: 1030; background: #fff; border-bottom: 1px solid var(--line); transition: box-shadow .3s; }
-body.is-scrolled .rj-nav { box-shadow: 0 10px 30px rgb(1 59 132 / 10%); }
+body.is-scrolled .rj-nav { box-shadow: 0 10px 30px rgb(36 48 16 / 10%); }
 .rj-nav__bar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 84px; transition: min-height .3s var(--ease); }
 body.is-scrolled .rj-nav__bar { min-height: 68px; }
 .rj-nav__brand img { display: block; width: 72px; height: 72px; object-fit: contain; transition: width .3s var(--ease), height .3s var(--ease); }
@@ -631,8 +631,8 @@ body.is-scrolled .rj-nav__link { padding-block: 22px; }
 .rj-drop__row, .rj-drop__all { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; border: 0; border-radius: 12px; color: var(--ink); background: none; font-size: .9rem; font-weight: 500; text-align: left; text-decoration: none; }
 .rj-drop__row i { width: 20px; color: var(--accent-dark); text-align: center; }
 .rj-drop__row:hover { color: var(--brand); background: var(--brand-soft); }
-.rj-drop__row.is-danger { color: #b3261e; }
-.rj-drop__row.is-danger i { color: #b3261e; }
+.rj-drop__row.is-danger { color: #8a5a00; }
+.rj-drop__row.is-danger i { color: #8a5a00; }
 .rj-drop__all { justify-content: space-between; margin-top: 6px; border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; color: var(--brand); font-weight: 600; }
 .rj-drop__all:hover { color: var(--navy); }
 .rj-drop__who { display: grid; margin: 0; padding: 10px 14px 12px; border-bottom: 1px solid var(--line); }
@@ -661,7 +661,7 @@ body.is-scrolled .rj-nav__link { padding-block: 22px; }
 .rj-mega__treks li strong { display: block; color: var(--ink); font-size: .9rem; font-weight: 600; }
 .rj-mega__treks li small { color: var(--muted); font-size: .74rem; }
 .rj-mega__empty { color: var(--muted); font-size: .9rem; }
-.rj-mega__feature { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 14px; padding: 20px; overflow: hidden; border-radius: 18px; color: #fff; background: linear-gradient(0deg, rgb(1 42 94 / 88%) 10%, rgb(1 42 94 / 15%) 75%), var(--feat) center / cover; text-decoration: none; }
+.rj-mega__feature { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 14px; padding: 20px; overflow: hidden; border-radius: 18px; color: #fff; background: linear-gradient(0deg, rgb(36 48 16 / 88%) 10%, rgb(36 48 16 / 15%) 75%), var(--feat) center / cover; text-decoration: none; }
 .rj-mega__feature strong { display: block; font-family: var(--font-display); font-size: 1.15rem; }
 .rj-mega__feature small { color: rgb(255 255 255 / 85%); font-size: .8rem; }
 .rj-mega__feature i { display: grid; flex: 0 0 auto; width: 38px; height: 38px; place-items: center; border-radius: 50%; color: var(--navy); background: var(--accent); }
