@@ -61,8 +61,11 @@
     position: absolute;
     inset: 0;
     background:
-        linear-gradient(90deg, rgb(2 29 66 / 80%) 0%, rgb(2 29 66 / 52%) 52%, rgb(2 29 66 / 26%) 100%),
+        /* linear-gradient(90deg, rgb(2 29 66 / 80%) 0%, rgb(2 29 66 / 52%) 52%, rgb(2 29 66 / 26%) 100%),
         linear-gradient(180deg, rgb(2 29 66 / 18%) 0%, rgb(2 29 66 / 85%) 100%);
+} */
+ linear-gradient(90deg, rgb(2 29 66 / 80%) 0%, rgb(2 29 66 / 52%) 52%, rgb(2 29 66 / 26%) 100%),
+        linear-gradient(180deg, rgb(2 29 66 / 18%) 0%, rgb(36 48 16 / 10%) 100%)
 }
 .td-hero-inner {
     position: relative;
