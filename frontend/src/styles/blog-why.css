@@ -241,7 +241,6 @@
 .bd-hero .bd-meta small { color: rgb(255 255 255 / 78%); }
 .bd-hero .bd-meta-row { border-color: rgb(255 255 255 / 20%); }
 .bd-head { max-width: 900px; padding-top: 32px; padding-bottom: 26px; text-align: center; }
-.bd-head .td-crumbs { justify-content: center; }
 .bd-cat {
     display: inline-block;
     margin-top: 8px;
@@ -459,7 +458,6 @@
     .why2-rating { bottom: 70px; left: -6px; }
     .why2-features { grid-template-columns: 1fr; }
     .bd-head { text-align: left; }
-    .bd-head .td-crumbs { justify-content: flex-start; }
     .bd-cover { border-radius: 18px; aspect-ratio: 16 / 10; }
     .bd-pager { grid-template-columns: 1fr; }
     .bd-author { flex-direction: column; }

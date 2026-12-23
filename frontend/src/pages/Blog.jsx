@@ -15,12 +15,6 @@ export default function Blog() {
 
   return (
     <>
-      <nav className="container blog-crumb-wrap" aria-label="breadcrumb">
-        <ol className="td-crumbs">
-          <li><Link to="/"><i className="fa-solid fa-house" aria-hidden="true" /> Home</Link></li>
-          <li aria-current="page">Blog</li>
-        </ol>
-      </nav>
       <PageHero eyebrow="STORIES & TIPS" title="Blog" text="Trail advice, culture and planning notes from our team in Kathmandu." image="annapurna.jpg" />
       <section className="page-section blog-list-section">
         <div className="container">

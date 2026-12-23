@@ -108,12 +108,6 @@ h1, h2, h3, h4 { font-family: var(--font-display); }
 .rj-hero--compact h1 { max-width: 26ch; font-size: clamp(1.9rem, 4.2vw, 3rem); }
 .rj-hero__text { max-width: 560px; margin: 0; color: rgb(255 255 255 / 88%); font-size: 1.05rem; line-height: 1.6; }
 
-.rj-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: .84rem; }
-.rj-crumbs a { color: rgb(255 255 255 / 78%); text-decoration: none; }
-.rj-crumbs a:hover { color: var(--accent); }
-.rj-crumbs > span + span::before { margin-right: 10px; color: rgb(255 255 255 / 45%); content: "/"; }
-.rj-crumbs [aria-current] { color: #fff; font-weight: 500; }
-
 .rj-postmeta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: 18px 0 0; color: rgb(255 255 255 / 88%); font-size: .9rem; }
 .rj-postmeta i { margin-right: 7px; color: var(--accent); }
 .rj-postmeta__cat { padding: 4px 13px; border-radius: 999px; color: var(--navy); background: var(--accent); font-size: .78rem; font-weight: 700; }

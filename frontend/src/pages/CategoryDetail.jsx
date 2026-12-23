@@ -44,7 +44,6 @@ export default function CategoryDetail() {
         text={category?.description || 'Explore curated Himalayan trips, routes, and tailor-made itineraries.'}
         bg={category?.image_url}
         setTitle={false}
-        crumbs={<><Link to="/">Home</Link><span>/</span><span>Categories</span></>}
       >
         <div className="hero-mini-stats">
           <span><strong>{trips?.length ?? '—'}</strong> trips</span>

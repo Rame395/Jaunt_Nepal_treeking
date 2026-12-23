@@ -292,7 +292,4 @@ html[data-motion="lively"] .package-card:hover { transform: translateY(-10px) sc
 .rel-card small { display: block; font-family: var(--site-font); font-size: var(--fs-xs) !important; font-weight: 500; opacity: .85; }
 .rel-card i { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; color: var(--arrow-color); background: var(--arrow-bg); transition: background .25s, color .25s, transform .25s var(--ease-out); }
 .rel-card:hover i { color: var(--arrow-hover-color); background: var(--arrow-hover-bg); transform: translateX(3px); }
-.breadcrumb-lite { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; font-size: var(--fs-small); color: rgb(255 255 255 / 80%); }
-.breadcrumb-lite a { color: #fff; text-decoration: none; }
-.breadcrumb-lite a:hover { color: var(--accent); }
 .rel-card em { font-style: normal; }

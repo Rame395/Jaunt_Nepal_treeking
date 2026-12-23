@@ -589,14 +589,6 @@ export default function TrekDetail() {
         <div className="td-hero-shade" />
         <div className="container td-hero-inner">
           <div className="td-hero-copy">
-            <nav aria-label="breadcrumb">
-              <ol className="td-crumbs td-crumbs--hero">
-                <li><Link to="/"><i className="fa-solid fa-house" /> Home</Link></li>
-                <li><Link to="/trekking">Trekking</Link></li>
-                <li><Link to={`/regions/${encodeURIComponent(regionSlug)}`}>{region} Region</Link></li>
-                <li aria-current="page">{t.name}</li>
-              </ol>
-            </nav>
             <span className="td-hero-badge">
               <i className="fa-solid fa-mountain-sun" />
               {region} Region{t.days ? ` · ${t.days}-Day Trek` : ''}

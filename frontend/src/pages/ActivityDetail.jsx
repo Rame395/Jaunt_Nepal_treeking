@@ -48,13 +48,6 @@ export default function ActivityDetail() {
         <div className="td-hero-shade" />
         <div className="container td-hero-inner act-detail-hero-inner">
           <div className="td-hero-copy">
-            <nav aria-label="breadcrumb">
-              <ol className="td-crumbs td-crumbs--hero">
-                <li><Link to="/"><i className="fa-solid fa-house" /> Home</Link></li>
-                <li><Link to="/activities">Activities</Link></li>
-                <li aria-current="page">{a.name}</li>
-              </ol>
-            </nav>
             <span className="td-hero-badge">
               <i className={`fa-solid ${a.icon || 'fa-person-hiking'}`} aria-hidden="true" />
               {a.category || 'Nepal Adventure'}

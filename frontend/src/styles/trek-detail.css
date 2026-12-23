@@ -5,20 +5,6 @@
 
 /* ---------- Header ---------- */
 .td-head { padding-top: 28px; padding-bottom: 18px; }
-.td-crumbs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 0 0 10px;
-    padding: 0;
-    list-style: none;
-    color: var(--muted);
-    font-size: .8rem;
-}
-.td-crumbs li + li::before { margin-right: 6px; color: var(--accent-dark); content: "›"; }
-.td-crumbs a { color: var(--muted); text-decoration: none; transition: color .2s; }
-.td-crumbs a:hover { color: var(--brand); }
-.td-crumbs [aria-current] { color: var(--brand); font-weight: 600; }
 .td-title {
     margin: 0 0 10px;
     color: var(--ink);
@@ -79,10 +65,6 @@
     padding: 0;
     color: #fff;
 }
-.td-crumbs--hero { margin-bottom: 16px; color: rgb(255 255 255 / 78%); }
-.td-crumbs--hero a { color: rgb(255 255 255 / 78%); }
-.td-crumbs--hero a:hover { color: #fff; }
-.td-crumbs--hero [aria-current] { color: #fff; }
 .td-hero-copy > * { animation: heroUp .9s var(--ease) both; }
 .td-hero-copy > *:nth-child(2) { animation-delay: .08s; }
 .td-hero-copy > *:nth-child(3) { animation-delay: .16s; }

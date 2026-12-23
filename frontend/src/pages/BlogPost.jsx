@@ -117,13 +117,6 @@ export default function BlogPost() {
         style={{ backgroundImage: `linear-gradient(180deg, rgb(2 29 66 / 74%), rgb(2 29 66 / 88%)), url('${imageSrc(p)}')` }}
       >
         <header className="container bd-head">
-          <nav aria-label="breadcrumb">
-            <ol className="td-crumbs td-crumbs--hero">
-              <li><Link to="/"><i className="fa-solid fa-house" /> Home</Link></li>
-              <li><Link to="/blog">Blog</Link></li>
-              <li aria-current="page">{category}</li>
-            </ol>
-          </nav>
           <span className="bd-cat">{category}</span>
           <h1 className="bd-title">{p.title}</h1>
           {p.excerpt && <p className="bd-lead">{p.excerpt}</p>}

@@ -34,7 +34,6 @@ export default function RegionDetail() {
         title={`${region?.name || 'Region'} Region`}
         text={region?.description || 'Trails, villages and mountain views in this part of the Himalaya.'}
         bg={region?.image_url}
-        crumbs={<><Link to="/">Home</Link><span>/</span><Link to="/trekking">Trekking</Link><span>/</span><span>{region?.name}</span></>}
       >
         <div className="hero-mini-stats">
           <span><strong>{trips?.length ?? '—'}</strong> treks</span>

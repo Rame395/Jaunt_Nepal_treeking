@@ -9,6 +9,7 @@ use App\Models\Destination;
 use App\Models\Faq;
 use App\Models\Guide;
 use App\Models\Post;
+use App\Models\Region;
 use App\Models\Testimonial;
 use App\Models\Tour;
 use App\Models\Trek;
@@ -23,6 +24,19 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $data = require __DIR__.'/data/content.php';
+
+        $regionIdsByName = [];
+        foreach ($data['regions'] as $i => $regionData) {
+            $region = Region::firstOrNew(['name' => $regionData['name']]);
+            $region->slug = $region->slug ?: $regionData['slug'];
+            $region->description = $region->description ?: $regionData['description'];
+            $region->content = $region->content ?: $regionData['content'];
+            if (!$region->exists) {
+                $region->sort_order = $i;
+            }
+            $region->save();
+            $regionIdsByName[Str::lower(trim($region->name))] = $region->id;
+        }
 
         // ---- Accounts --------------------------------------------------------
         $admin = User::updateOrCreate(['email' => 'admin@jauntnepal.com'], [
@@ -45,10 +59,16 @@ class DatabaseSeeder extends Seeder
         // ---- Content ---------------------------------------------------------
         $featured = 0;
         foreach ($data['treks'] as $slug => $t) {
+            $regionName = Str::lower(trim($t['region']));
+            if (!isset($regionIdsByName[$regionName])) {
+                throw new \LogicException("No seeded region matches trek region '{$t['region']}'.");
+            }
+
             Trek::updateOrCreate(['slug' => $slug], [
                 'name' => $t['name'],
                 'destination' => 'nepal',
                 'region' => $t['region'],
+                'region_id' => $regionIdsByName[$regionName],
                 'days' => $t['days'],
                 'altitude' => $t['altitude'],
                 'difficulty' => $t['difficulty'],

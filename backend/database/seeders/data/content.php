@@ -107,6 +107,37 @@ return array (
       ),
     ),
   ),
+  'regions' =>
+  array (
+    0 =>
+    array (
+      'name' => 'Everest',
+      'slug' => 'everest',
+      'description' => 'A high-altitude journey through Sherpa villages and the Khumbu beneath Mount Everest.',
+      'content' => '<h2>Explore the Everest region</h2><p>The Khumbu route follows the Dudh Koshi valley through Sherpa settlements, forests and alpine landscapes to the foot of Everest. Namche Bazaar and Tengboche offer memorable stops along the way.</p><h3>Plan for altitude</h3><p>Allow time to acclimatize and follow a gradual itinerary. Conditions can change quickly at high elevations, so bring suitable layers and consult your guide about the day’s route.</p>',
+    ),
+    1 =>
+    array (
+      'name' => 'Annapurna',
+      'slug' => 'annapurna',
+      'description' => 'Discover varied Himalayan trails, mountain villages and the Annapurna Sanctuary.',
+      'content' => '<h2>Explore the Annapurna region</h2><p>Annapurna routes pass through hillside villages, terraced fields and changing forest landscapes, with broad views of the Annapurna range. The Annapurna Base Camp trail leads into a dramatic mountain sanctuary.</p><h3>Choose your route</h3><p>There are options for different trip lengths and fitness levels. Spring and autumn are popular seasons; check local trail and weather conditions before setting out.</p>',
+    ),
+    2 =>
+    array (
+      'name' => 'Langtang',
+      'slug' => 'langtang',
+      'description' => 'Trek north of Kathmandu through Tamang communities, forests and open mountain valleys.',
+      'content' => '<h2>Explore the Langtang region</h2><p>Langtang Valley offers a rewarding Himalayan journey within reach of Kathmandu. The trail climbs from Syabrubesi through forest and Tamang villages toward Kyanjin Gompa, with views of surrounding peaks and glaciers.</p><h3>A quieter valley journey</h3><p>Take time to acclimatize as the route gains elevation, and ask locally about trail conditions and suitable day hikes from Kyanjin Gompa.</p>',
+    ),
+    3 =>
+    array (
+      'name' => 'Manaslu',
+      'slug' => 'manaslu',
+      'description' => 'Follow a remote mountain circuit through the Budhi Gandaki valley and across Larkya La.',
+      'content' => '<h2>Explore the Manaslu region</h2><p>The Manaslu Circuit follows the Budhi Gandaki valley through varied landscapes and traditional mountain settlements before crossing the high Larkya La pass. It is a longer, more demanding trek than many routes in Nepal.</p><h3>Prepare for a remote trek</h3><p>Plan a gradual itinerary with acclimatization days, and confirm current permit requirements and trail conditions with a qualified local operator before travel.</p>',
+    ),
+  ),
   'includes' => 
   array (
     0 => 'Airport pickup and drop',
