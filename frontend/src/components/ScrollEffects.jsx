@@ -42,7 +42,6 @@ const REVEAL = [
   'main .region-guide',
   'main .sr-page-group',
   'main .other-destination-card',
-  '.ft-grid > *',
 ].join(',');
 
 function useReveal() {
@@ -59,7 +58,7 @@ function useReveal() {
 
     const tag = () => {
       document.querySelectorAll(REVEAL).forEach((el) => {
-        if (el.dataset.reveal) return;
+        if (el.dataset.reveal || el.closest('.region-detail-page')) return;
         el.dataset.reveal = '1';
         if (reduce) { el.classList.add('is-visible'); return; }
         // Stagger siblings in a grid row slightly.

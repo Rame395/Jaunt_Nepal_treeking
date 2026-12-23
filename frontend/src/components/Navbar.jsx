@@ -86,14 +86,25 @@ export default function Navbar() {
   const trekkingMenu = menuLinkProps('trekking');
   const aboutMenu = menuLinkProps('about');
   const contactMenu = menuLinkProps('contact');
-  const companyLinks = aboutMenu.children || [
+  const defaultCompanyLinks = [
+    { label: 'Why with us?', url: infoPath('why-jaunt-nepal') },
+    { label: 'Review', url: '/#rv-title' },
+    { label: 'Who we are?', url: '/about' },
+    { label: 'Certificate & Permit', url: infoPath('legal-documents') },
+    { label: 'Our Blog', url: '/blog' },
+    { label: 'Our Team', url: '/guides' },
+  ];
+  const legacyCompanyLinks = [
     { label: 'About Jaunt Nepal', url: '/about' },
     { label: 'Our Vision', url: infoPath('our-vision') },
     { label: 'Why Jaunt Nepal', url: infoPath('why-jaunt-nepal') },
-    { label: 'Legal Documents', url: infoPath('legal-documents') },
-    { label: 'Our Guides', url: '/guides' },
-    { label: 'Travel Blog', url: '/blog' },
+    { label: 'Responsible Travel', url: infoPath('responsible-travel') },
   ];
+  const hasLegacyCompanyLinks = aboutMenu.children?.length === legacyCompanyLinks.length
+    && aboutMenu.children.every((item, index) => (
+      item.label === legacyCompanyLinks[index].label && item.url === legacyCompanyLinks[index].url
+    ));
+  const companyLinks = hasLegacyCompanyLinks ? defaultCompanyLinks : aboutMenu.children || defaultCompanyLinks;
   const usefulInfoLinks = [
     { label: 'Destinations', url: '/destinations' },
     { label: 'Adventure Activities', url: '/activities' },
@@ -288,11 +299,14 @@ export default function Navbar() {
               >
                 Company <i className="fa-solid fa-chevron-down jn-chev" aria-hidden="true" />
               </a>
-              <ul className={'dropdown-menu about-menu' + (menu === 'about' ? ' show' : '')}>
+              <div className={'dropdown-menu nav-grid-menu company-menu' + (menu === 'about' ? ' show' : '')}>
+                <h3 className="nav-grid-menu-title">Company</h3>
+                <ul className="nav-grid-menu-links">
                 {companyLinks.map((item, index) => (
-                  <li key={`${item.label}-${index}`}><ConfiguredNavLink className="dropdown-item" to={item.url || '/about'}>{item.label}<i className="fa-solid fa-chevron-right" aria-hidden="true" /></ConfiguredNavLink></li>
+                  <li key={`${item.label}-${index}`}><ConfiguredNavLink className="nav-grid-menu-link" to={item.url || '/about'}>{item.label}</ConfiguredNavLink></li>
                 ))}
-              </ul>
+                </ul>
+              </div>
             </li>
             <li
               className={'nav-item dropdown' + (menu === 'info' ? ' is-open' : '')}
@@ -308,15 +322,14 @@ export default function Navbar() {
               >
                 Useful Info <i className="fa-solid fa-chevron-down jn-chev" aria-hidden="true" />
               </a>
-              <ul className={'dropdown-menu about-menu' + (menu === 'info' ? ' show' : '')}>
+              <div className={'dropdown-menu nav-grid-menu useful-info-menu' + (menu === 'info' ? ' show' : '')}>
+                <h3 className="nav-grid-menu-title">Useful Info</h3>
+                <ul className="nav-grid-menu-links">
                 {usefulInfoLinks.map((item) => (
-                  <li key={item.url}>
-                    <ConfiguredNavLink className="dropdown-item" to={item.url}>
-                      {item.label}<i className="fa-solid fa-chevron-right" aria-hidden="true" />
-                    </ConfiguredNavLink>
-                  </li>
+                  <li key={item.url}><ConfiguredNavLink className="nav-grid-menu-link" to={item.url}>{item.label}</ConfiguredNavLink></li>
                 ))}
-              </ul>
+                </ul>
+              </div>
             </li>
             <li className="nav-item" style={{ order: 4 }}>
               <ConfiguredNavLink to={contactMenu.url} className={cls}>Contact Us</ConfiguredNavLink>
