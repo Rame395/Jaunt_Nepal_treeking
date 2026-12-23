@@ -36,7 +36,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('guides', Admin\GuideController::class)->except('show');
         Route::resource('posts', Admin\PostController::class)->except('show');
         Route::resource('testimonials', Admin\TestimonialController::class)->except('show');
+        Route::patch('testimonials/{testimonial}/approve', [Admin\TestimonialController::class, 'approve'])->name('testimonials.approve');
         Route::resource('faqs', Admin\FaqController::class)->except('show');
+        Route::resource('pages', Admin\PageController::class)->except('show');
 
         // Customers
         Route::resource('bookings', Admin\BookingController::class)->only(['index', 'show', 'update', 'destroy']);

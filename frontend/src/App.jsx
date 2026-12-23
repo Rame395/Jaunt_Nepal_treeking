@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate, useParams } from 'react-router-dom';
 import Topbar from './components/Topbar.jsx';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
@@ -6,7 +6,7 @@ import ScrollManager from './components/ScrollManager.jsx';
 import ScrollEffects from './components/ScrollEffects.jsx';
 import Home from './pages/Home.jsx';
 import AboutPage from './pages/AboutPage.jsx';
-import InfoPage from './pages/InfoPage.jsx';
+import CmsPage from './pages/CmsPage.jsx';
 import Destinations from './pages/Destinations.jsx';
 import Trekking from './pages/Trekking.jsx';
 import TrekDetail from './pages/TrekDetail.jsx';
@@ -27,6 +27,12 @@ import BlogPost from './pages/BlogPost.jsx';
 import RequireAuth from './components/RequireAuth.jsx';
 import { usePageSeo } from './context/SiteSettingsContext.jsx';
 
+// Old /about/<slug> links now live at /<slug>.
+function LegacyAboutRedirect() {
+  const { slug } = useParams();
+  return <Navigate to={`/${slug}`} replace />;
+}
+
 export default function App() {
   usePageSeo();
   return (
@@ -38,7 +44,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<AboutPage />} />
-          <Route path="/about/:slug" element={<InfoPage />} />
+          <Route path="/about/:slug" element={<LegacyAboutRedirect />} />
           <Route path="/destinations" element={<Destinations />} />
           <Route path="/trekking" element={<Trekking />} />
           <Route path="/trekking/:slug" element={<TrekDetail />} />
@@ -55,6 +61,8 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/customize-trip" element={<CustomizeTrip />} />
           <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
+          {/* Admin -> Pages: Our Vision, Legal Documents, Why Jaunt Nepal, Terms, Privacy, custom pages… */}
+          <Route path="/:slug" element={<CmsPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

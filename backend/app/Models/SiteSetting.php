@@ -38,10 +38,11 @@ class SiteSetting extends Model
                 ['key' => 'tours', 'label' => 'Tours', 'url' => '/tours'],
                 ['key' => 'activities', 'label' => 'Activities', 'url' => '/activities'],
                 ['key' => 'about', 'label' => 'About', 'url' => '/about', 'children' => [
-                    ['label' => 'Why with us?', 'url' => '/about/why-jaunt-nepal'],
-                    ['label' => 'Review', 'url' => '/#rv-title'],
+                    ['label' => 'Why with us?', 'url' => '/why-jaunt-nepal'],
+                    ['label' => 'Our Vision', 'url' => '/our-vision'],
+                    ['label' => 'Review', 'url' => '/reviews'],
                     ['label' => 'Who we are?', 'url' => '/about'],
-                    ['label' => 'Certificate & Permit', 'url' => '/about/legal-documents'],
+                    ['label' => 'Certificate & Permit', 'url' => '/legal-documents'],
                     ['label' => 'Our Blog', 'url' => '/blog'],
                     ['label' => 'Our Team', 'url' => '/guides'],
                 ]],
@@ -60,14 +61,15 @@ class SiteSetting extends Model
                 ]],
                 ['title' => 'Company', 'links' => [
                     ['label' => 'About us', 'url' => '/about'],
+                    ['label' => 'Traveller reviews', 'url' => '/reviews'],
                     ['label' => 'Our guides', 'url' => '/guides'],
                     ['label' => 'Blog', 'url' => '/blog'],
                 ]],
                 ['title' => 'Help', 'links' => [
                     ['label' => 'Contact us', 'url' => '/contact'],
-                    ['label' => 'Payment procedure', 'url' => '/about/payment-procedure'],
-                    ['label' => 'Terms and conditions', 'url' => '/about/terms-and-conditions'],
-                    ['label' => 'Privacy policy', 'url' => '/about/privacy-policy'],
+                    ['label' => 'Payment procedure', 'url' => '/payment-procedure'],
+                    ['label' => 'Terms and conditions', 'url' => '/terms-and-conditions'],
+                    ['label' => 'Privacy policy', 'url' => '/privacy-policy'],
                 ]],
             ],
             'social_links' => [

@@ -15,6 +15,7 @@ import './styles/home.css';
 import './styles/pages-modern.css';
 import './styles/blog-why.css';
 import './styles/site-additions.css';
+import './styles/standalone-pages.css';
 import './styles/design-system.css';
 import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';

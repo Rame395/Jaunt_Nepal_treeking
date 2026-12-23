@@ -8,6 +8,7 @@ use App\Models\ContactMessage;
 use App\Models\Destination;
 use App\Models\Faq;
 use App\Models\Guide;
+use App\Models\Page;
 use App\Models\Post;
 use App\Models\Region;
 use App\Models\Testimonial;
@@ -151,6 +152,8 @@ class DatabaseSeeder extends Seeder
         foreach ($data['faqs'] as $i => [$q, $a]) {
             Faq::updateOrCreate(['question' => $q], ['answer' => $a, 'sort_order' => $i]);
         }
+
+        Page::seedDefaults();
 
         // ---- Sample activity so the dashboard isn't empty ----------------------
         if (Booking::count() === 0) {

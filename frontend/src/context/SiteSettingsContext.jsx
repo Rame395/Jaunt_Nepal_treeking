@@ -30,10 +30,11 @@ const DEFAULT_SETTINGS = {
     { key: 'tours', label: 'Tours', url: '/tours' },
     { key: 'activities', label: 'Activities', url: '/activities' },
     { key: 'about', label: 'About', url: '/about', children: [
-      { label: 'Why with us?', url: '/about/why-jaunt-nepal' },
-      { label: 'Review', url: '/#rv-title' },
+      { label: 'Why with us?', url: '/why-jaunt-nepal' },
+      { label: 'Our Vision', url: '/our-vision' },
+      { label: 'Review', url: '/reviews' },
       { label: 'Who we are?', url: '/about' },
-      { label: 'Certificate & Permit', url: '/about/legal-documents' },
+      { label: 'Certificate & Permit', url: '/legal-documents' },
       { label: 'Our Blog', url: '/blog' },
       { label: 'Our Team', url: '/guides' },
     ] },
@@ -44,8 +45,8 @@ const DEFAULT_SETTINGS = {
   footer_about: 'A Kathmandu-based team of guides and planners. We run treks, tours and activities across Nepal, and we answer our own emails.',
   footer_columns: [
     { title: 'Trips', links: [{ label: 'Trekking in Nepal', url: '/trekking' }, { label: 'Tour packages', url: '/tours' }, { label: 'Activities', url: '/activities' }, { label: 'Destinations', url: '/destinations' }] },
-    { title: 'Company', links: [{ label: 'About us', url: '/about' }, { label: 'Our guides', url: '/guides' }, { label: 'Blog', url: '/blog' }] },
-    { title: 'Help', links: [{ label: 'Contact us', url: '/contact' }, { label: 'Privacy policy', url: '/about/privacy-policy' }] },
+    { title: 'Company', links: [{ label: 'About us', url: '/about' }, { label: 'Traveller reviews', url: '/reviews' }, { label: 'Our vision', url: '/our-vision' }, { label: 'Why Jaunt Nepal', url: '/why-jaunt-nepal' }, { label: 'Our guides', url: '/guides' }, { label: 'Blog', url: '/blog' }] },
+    { title: 'Help', links: [{ label: 'Contact us', url: '/contact' }, { label: 'Payment procedure', url: '/payment-procedure' }, { label: 'Terms and conditions', url: '/terms-and-conditions' }, { label: 'Privacy policy', url: '/privacy-policy' }] },
   ],
   footer_copyright: '',
   social_links: [
@@ -116,6 +117,50 @@ function applyTheme(input = {}) {
   root.dataset.motion = theme.motion || 'smooth';
 }
 
+const STANDALONE_SLUGS = new Set([
+  'our-vision',
+  'legal-documents',
+  'why-jaunt-nepal',
+  'responsible-travel',
+  'terms-and-conditions',
+  'payment-procedure',
+  'privacy-policy',
+]);
+
+function normalizeStandaloneUrl(url) {
+  if (typeof url !== 'string') return url;
+  // The old "Review" link scrolled to the home page section; reviews now have their own page.
+  if (url === '/#rv-title') return '/reviews';
+  const match = url.match(/^\/about\/([^/?#]+)(.*)$/);
+  if (match && STANDALONE_SLUGS.has(match[1])) {
+    return `/${match[1]}${match[2]}`;
+  }
+  return url;
+}
+
+function normalizeMenus(data) {
+  const header_menu = Array.isArray(data.header_menu)
+    ? data.header_menu.map((item) => ({
+        ...item,
+        url: normalizeStandaloneUrl(item.url),
+        children: Array.isArray(item.children)
+          ? item.children.map((child) => ({ ...child, url: normalizeStandaloneUrl(child.url) }))
+          : item.children,
+      }))
+    : data.header_menu;
+
+  const footer_columns = Array.isArray(data.footer_columns)
+    ? data.footer_columns.map((col) => ({
+        ...col,
+        links: Array.isArray(col.links)
+          ? col.links.map((link) => ({ ...link, url: normalizeStandaloneUrl(link.url) }))
+          : col.links,
+      }))
+    : data.footer_columns;
+
+  return { ...data, header_menu, footer_columns };
+}
+
 export function SiteSettingsProvider({ children }) {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
 
@@ -129,11 +174,12 @@ export function SiteSettingsProvider({ children }) {
     api('/site-settings')
       .then((data) => {
         if (!active || !data || typeof data !== 'object') return;
+        const normalized = normalizeMenus(data);
         const next = {
           ...DEFAULT_SETTINGS,
-          ...data,
-          theme: { ...DEFAULT_SETTINGS.theme, ...(data.theme || {}) },
-          seo: { ...DEFAULT_SETTINGS.seo, ...(data.seo || {}) },
+          ...normalized,
+          theme: { ...DEFAULT_SETTINGS.theme, ...(normalized.theme || {}) },
+          seo: { ...DEFAULT_SETTINGS.seo, ...(normalized.seo || {}) },
         };
         updateSiteConfig(next);
         applyTheme(next.theme);

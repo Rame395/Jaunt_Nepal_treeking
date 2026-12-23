@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\ContactMessage;
+use App\Models\Testimonial;
 use App\Models\TripRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -45,6 +46,23 @@ class EnquiryController extends Controller
         $trip = TripRequest::create($data + ['user_id' => $request->user('sanctum')?->id]);
 
         return response()->json(['message' => 'Request received.', 'id' => $trip->id], 201);
+    }
+
+    /** Review form on /reviews. Saved hidden until an admin approves it. */
+    public function review(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255'],
+            'country' => ['nullable', 'string', 'max:100'],
+            'trip' => ['nullable', 'string', 'max:255'],
+            'rating' => ['required', 'integer', 'min:1', 'max:5'],
+            'text' => ['required', 'string', 'min:20', 'max:2000'],
+        ]);
+
+        $review = Testimonial::create($data + ['source' => 'website', 'is_active' => false]);
+
+        return response()->json(['message' => 'Thank you! Your review will appear after a quick check.', 'id' => $review->id], 201);
     }
 
     /** Trip requests the logged-in user has sent. */

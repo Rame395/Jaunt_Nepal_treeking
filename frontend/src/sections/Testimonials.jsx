@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 
 function Rating({ value }) {
   const rating = Math.min(5, Math.max(0, Math.round(Number(value) || 0)));
@@ -96,6 +97,10 @@ export default function Testimonials({ testimonials }) {
                 </button>
               </div>
             )}
+
+            <Link to="/reviews" className="rv-all-link">
+              Read all reviews <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+            </Link>
           </div>
 
           <div

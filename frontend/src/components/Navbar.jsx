@@ -88,7 +88,8 @@ export default function Navbar() {
   const contactMenu = menuLinkProps('contact');
   const defaultCompanyLinks = [
     { label: 'Why with us?', url: infoPath('why-jaunt-nepal') },
-    { label: 'Review', url: '/#rv-title' },
+    { label: 'Our Vision', url: infoPath('our-vision') },
+    { label: 'Review', url: '/reviews' },
     { label: 'Who we are?', url: '/about' },
     { label: 'Certificate & Permit', url: infoPath('legal-documents') },
     { label: 'Our Blog', url: '/blog' },
@@ -104,16 +105,38 @@ export default function Navbar() {
     && aboutMenu.children.every((item, index) => (
       item.label === legacyCompanyLinks[index].label && item.url === legacyCompanyLinks[index].url
     ));
-  const companyLinks = hasLegacyCompanyLinks ? defaultCompanyLinks : aboutMenu.children || defaultCompanyLinks;
-  const usefulInfoLinks = [
+  const configuredCompanyLinks = hasLegacyCompanyLinks ? defaultCompanyLinks : aboutMenu.children || defaultCompanyLinks;
+
+  // Pages from Admin -> Pages with "Show in header menu" join the matching dropdown automatically.
+  const pagesRes = useApi('/pages');
+  const cmsPages = Array.isArray(pagesRes.data) ? pagesRes.data : [];
+  const pageLinks = (group) => cmsPages
+    .filter((p) => p.menu_group === group)
+    .map((p) => ({ label: p.title, url: infoPath(p.slug) }));
+  const mergeLinks = (base, extra) => {
+    const seen = new Set(base.map((l) => l.url));
+    return [...base, ...extra.filter((l) => !seen.has(l.url))];
+  };
+  // Hide links to pages that were deleted or unpublished in the admin.
+  const knownSlugs = new Set(cmsPages.map((p) => p.slug));
+  const CMS_DEFAULT_SLUGS = ['our-vision', 'legal-documents', 'why-jaunt-nepal', 'responsible-travel', 'terms-and-conditions', 'payment-procedure', 'privacy-policy', 'reviews'];
+  const isLivePageLink = (link) => {
+    if (!pagesRes.data) return true;
+    const slug = String(link.url || '').replace(/^\//, '');
+    return !CMS_DEFAULT_SLUGS.includes(slug) || knownSlugs.has(slug);
+  };
+
+  const companyLinks = mergeLinks(configuredCompanyLinks, pageLinks('company')).filter(isLivePageLink);
+  const usefulInfoLinks = mergeLinks([
     { label: 'Destinations', url: '/destinations' },
     { label: 'Adventure Activities', url: '/activities' },
     { label: 'Customize My Trip', url: '/customize-trip' },
+  ], pagesRes.data ? pageLinks('useful') : [
     { label: 'Responsible Travel', url: infoPath('responsible-travel') },
     { label: 'Payment Procedure & Details', url: infoPath('payment-procedure') },
     { label: 'Terms and Conditions', url: infoPath('terms-and-conditions') },
     { label: 'Privacy Policy', url: infoPath('privacy-policy') },
-  ];
+  ]);
 
   useEffect(() => {
     setOpen(false);

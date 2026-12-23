@@ -10,6 +10,7 @@ use App\Models\Destination;
 use App\Models\Faq;
 use App\Models\Guide;
 use App\Models\HeroSlide;
+use App\Models\Page;
 use App\Models\Post;
 use App\Models\Region;
 use App\Models\SiteSetting;
@@ -185,6 +186,15 @@ class ContentController extends Controller
             ])->all()];
         }
 
+        $pages = Page::active()
+            ->where(fn ($q) => $q->where('title', 'like', $like)->orWhere('lead', 'like', $like))
+            ->orderBy('sort_order')->limit($limit)->get();
+        if ($pages->isNotEmpty()) {
+            $groups[] = ['key' => 'pages', 'label' => 'Pages', 'items' => $pages->map(fn ($p) => [
+                'title' => $p->title, 'meta' => $p->eyebrow ? ucwords(strtolower($p->eyebrow)) : 'Page', 'url' => '/'.$p->slug, 'image' => $p->image_url,
+            ])->all()];
+        }
+
         return response()->json([
             'query' => $term,
             'total' => collect($groups)->sum(fn ($g) => count($g['items'])),
@@ -260,6 +270,30 @@ class ContentController extends Controller
     public function faqs(): JsonResponse
     {
         return response()->json(Faq::orderBy('sort_order')->get());
+    }
+
+    /** Light list of published standalone pages (for menus and links). */
+    public function pages(): JsonResponse
+    {
+        Page::seedDefaults();
+
+        return response()->json(
+            Page::active()
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get(['id', 'slug', 'title', 'template', 'menu_group', 'sort_order'])
+                ->makeHidden('image_url')
+        );
+    }
+
+    /** One published standalone page with all its structured sections. */
+    public function page(string $slug): JsonResponse
+    {
+        Page::seedDefaults();
+
+        $page = Page::active()->where('slug', $slug)->firstOrFail();
+
+        return response()->json($page->toPublicArray());
     }
 
     public function categories(): JsonResponse

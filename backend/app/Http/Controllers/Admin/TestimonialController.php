@@ -12,7 +12,20 @@ class TestimonialController extends Controller
 {
     public function index(): View
     {
-        return view('admin.testimonials.index', ['testimonials' => Testimonial::latest()->get()]);
+        return view('admin.testimonials.index', [
+            // Reviews sent from the website and waiting for approval come first.
+            'testimonials' => Testimonial::orderByRaw("CASE WHEN source = 'website' AND is_active = 0 THEN 0 ELSE 1 END")
+                ->latest()
+                ->get(),
+        ]);
+    }
+
+    /** One-click "Approve" for reviews sent from the website. */
+    public function approve(Testimonial $testimonial): RedirectResponse
+    {
+        $testimonial->update(['is_active' => true]);
+
+        return back()->with('success', "Review by {$testimonial->name} is now live on the website.");
     }
 
     public function create(): View

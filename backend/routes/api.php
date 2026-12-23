@@ -29,11 +29,14 @@ Route::get('/posts', [ContentController::class, 'posts']);
 Route::get('/posts/{slug}', [ContentController::class, 'post']);
 Route::get('/testimonials', [ContentController::class, 'testimonials']);
 Route::get('/faqs', [ContentController::class, 'faqs']);
+Route::get('/pages', [ContentController::class, 'pages']);
+Route::get('/pages/{slug}', [ContentController::class, 'page']);
 
 // ---- Forms (guests allowed; linked to the user if a token is sent) -------------
 Route::middleware('throttle:10,1')->group(function () {
     Route::post('/contact', [EnquiryController::class, 'contact']);
     Route::post('/trip-requests', [EnquiryController::class, 'tripRequest']);
+    Route::post('/reviews', [EnquiryController::class, 'review']);
     Route::post('/bookings', [BookingController::class, 'store']);
 });
 
